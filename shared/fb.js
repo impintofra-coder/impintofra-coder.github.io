@@ -89,7 +89,7 @@ auth.onAuthStateChanged(async u=>{
 });
 async function check(u){
   const email=(u.email||'').toLowerCase();
-  if(!u.emailVerified){showGate('<h1>Conferma la tua email</h1><p>Ti abbiamo mandato un\'email a <b>'+esc(email)+'</b>. Aprila e tocca il link di conferma (guarda anche nello spam), poi torna qui.</p><button data-checked>Ho confermato</button><div class="row" style="margin-top:8px"><button class="sec" data-resend>Rimanda l\'email</button><button class="sec" data-logout>Esci</button></div>');return;}
+  if(!u.emailVerified&&isAdmin(u)){showGate('<h1>Conferma la tua email</h1><p>Ti abbiamo mandato un\'email a <b>'+esc(email)+'</b>. Aprila e tocca il link di conferma (guarda anche nello spam), poi torna qui.</p><button data-checked>Ho confermato</button><div class="row" style="margin-top:8px"><button class="sec" data-resend>Rimanda l\'email</button><button class="sec" data-logout>Esci</button></div>');return;}
   if(!isAdmin(u)){
     let ok=false;try{ok=(await fs.doc('utenti/'+email).get()).exists;}catch(e){ok=false;}
     if(!ok){showGate('<h1>Account non abilitato</h1><p>Hai fatto l\'accesso come <b>'+esc(email)+'</b>, ma questo account non è ancora abilitato.</p><p>Chiedi all\'amministratore di aggiungerlo nella pagina Utenti.</p><button class="sec" data-logout>Cambia account</button>');return;}
