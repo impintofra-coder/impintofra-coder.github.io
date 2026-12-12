@@ -2,73 +2,80 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Disponibilità – Gestionale cantina</title>
+<meta name="theme-color" content="#2e1c14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--ink:light-dark(#1b1a18,#ece8e2);--mute:light-dark(#625d55,#a39d94);--line:light-dark(#d9d4cc,#36312b);
---ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#12301d);--no:light-dark(#b91c1c,#f87171);--nobg:light-dark(#fee2e2,#3a1414);--warn:light-dark(#a16207,#facc15);--warnbg:light-dark(#fef3c7,#352a0b);--acc:#c8371e}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:6px 0 4px}
-.meta{color:var(--mute);font-size:14px;margin:0 0 14px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-.seg{display:flex;background:var(--pan);border-radius:10px;padding:3px;border:1px solid var(--line)}
-.seg button{font:600 14px system-ui,sans-serif;border:0;background:none;color:var(--ink);min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-select{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:inherit;padding:0 10px;max-width:100%}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
-.kpi{background:var(--pan);border-radius:12px;padding:12px 14px;border-left:5px solid var(--c)}
-.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
-section{margin-bottom:22px}
-h2{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h2 small{font-weight:500;color:var(--mute);font-size:14px}
-.list{background:var(--pan);border-radius:12px;overflow:hidden}
-.it{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr);gap:4px 14px;padding:11px 14px;border-top:1px solid var(--line);align-items:start}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.head p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+/* barra comandi */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin:0 -16px 14px;padding:10px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.bar .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar .r>label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
+.bar .sp{flex:1}
+input.q{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:0 12px;font-size:16px;width:min(260px,100%)}
+/* elenco per ACT */
+.list{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.it{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(130px,auto);gap:8px 18px;padding:14px 16px;border-top:1px solid var(--line);align-items:center}
 .it:first-child{border-top:0}
-.code{font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
-.sub{display:block;color:var(--mute);font-size:13.5px}
+.it .mid{display:grid;gap:7px}
 .where{display:flex;flex-wrap:wrap;gap:4px}
-.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--okbg);color:var(--ok)}
-.pill.t{background:light-dark(#dbeafe,#14233d);color:light-dark(#1d4ed8,#93c5fd)}
-.pill.np{background:var(--nobg);color:var(--no)}
-.qty{text-align:right}.qty b{font-size:17px}
-.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:3px}
-.badge.ok{background:var(--okbg);color:var(--ok)}.badge.no{background:var(--nobg);color:var(--no)}.badge.w{background:var(--warnbg);color:var(--warn)}
-.empty{padding:14px;color:var(--mute)}
-details{background:var(--pan);border-radius:12px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
-.rw{display:grid;grid-template-columns:70px minmax(0,2fr) minmax(0,1.2fr) 90px 90px minmax(110px,auto);gap:4px 12px;padding:9px 14px;border-top:1px solid var(--line);align-items:start;font-size:15px}
-.rw:first-child{border-top:0}.rw.h{font-size:12.5px;font-weight:700;color:var(--mute);text-transform:none;background:light-dark(#f4f2ee,#1c1a17)}
-.rw .n{text-align:right;font-variant-numeric:tabular-nums}.rw.bad{background:light-dark(#fff5f5,#2a1515)}.rw.warn{background:light-dark(#fffbeb,#29220f)}
-.grp{margin-bottom:18px}.grp h3{font-size:18px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.grp h3 small{font-weight:500;color:var(--mute);font-size:14px}
-.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:44px}.chk input{width:20px;height:20px}
-label.sel{display:flex;flex-direction:column;font-size:12.5px;color:var(--mute);font-weight:600;gap:2px}
-@media(max-width:640px){.it{grid-template-columns:1fr auto}.it .where{grid-column:1/-1;order:3}
- .rw{grid-template-columns:1fr auto}.rw.h{display:none}.rw>:nth-child(1){grid-column:1/-1;color:var(--mute);font-size:13px}.rw .n::before{content:attr(data-l)' ';color:var(--mute);font-size:12px}}
+.it .q2{text-align:right;display:grid;gap:3px;justify-items:end}
+.it .q2 b{font-family:var(--fc);font-size:22px;line-height:1}
+.it .q2 span{color:var(--mute);font-size:13.5px}
+/* a scalare */
+.grp{margin-bottom:18px}
+.grp h3{font-size:20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 8px}
+.grp h3 .sub{display:inline}
+.rw{display:grid;grid-template-columns:76px minmax(0,1.9fr) minmax(0,1.1fr) 84px minmax(150px,1.1fr) 132px;gap:4px 14px;padding:11px 16px;border-top:1px solid var(--line);align-items:center;font-size:15px}
+.rw:first-child{border-top:0}
+.rw.h{font-size:13px;font-weight:600;color:var(--mute);background:var(--pan2);padding-block:8px}
+.rw .n{text-align:right;font-family:var(--fc);font-weight:700;font-size:16px}
+.rw .lv{display:grid;gap:4px}.rw .lv span{font-size:13px;color:var(--mute)}
+.rw.bad{box-shadow:inset 4px 0 0 var(--no)}.rw.warn{box-shadow:inset 4px 0 0 var(--warn)}.rw.na{box-shadow:inset 4px 0 0 var(--line)}
+.rw .wk{font-weight:600}
+.legend{font-size:14px;color:var(--mute);margin:-4px 0 12px;max-width:80ch}
+@media(max-width:700px){
+  .bar{position:static;margin:0 0 12px;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .seg{display:flex;width:100%}.seg button{flex:1;white-space:normal;line-height:1.15;padding:4px 6px;font-size:14px;min-height:46px}
+  .bar .sp{display:none}input.q{width:100%}
+  .bar .r>label{width:100%;flex-wrap:wrap}.bar .r>label select{flex:1}
+}
+@media(max-width:860px){
+  .it{grid-template-columns:minmax(0,1fr) auto}.it .mid{grid-column:1/-1;order:3}
+  .rw{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.rw.h{display:none}
+  .rw .wk{grid-column:1/-1;font-size:13px;color:var(--mute)}
+  .rw>div:nth-child(2){grid-column:1/-1}
+  .rw .lv,.rw .es{grid-column:1/-1}
+  .rw .need::before{content:'servono ';font-family:var(--f);font-weight:500;font-size:13px;color:var(--mute)}
+}
 </style>
 </head>
 <body>
 <main>
-<h1>Disponibilità</h1>
-<p class="meta" id="meta">Caricamento…</p>
-<div class="ctl">
-  <div class="seg" role="group" aria-label="Cosa confrontare">
-    <button type="button" id="m-agg" aria-pressed="true">Agli aggiornamenti</button>
-    <button type="button" id="m-live" aria-pressed="false">Adesso</button>
+<div class="head"><div><h1>Disponibilità</h1><p id="meta">Caricamento…</p></div></div>
+
+<div class="bar">
+  <div class="r">
+    <div class="seg" role="group" aria-label="Vista">
+      <button type="button" data-v="riep" aria-pressed="true">Per prodotto</button>
+      <button type="button" data-v="linea" aria-pressed="false">A scalare per linea</button>
+      <button type="button" data-v="tot" aria-pressed="false">A scalare totale</button>
+    </div>
+    <span class="sp"></span>
+    <input class="q" id="q" type="search" placeholder="Cerca ACT, articolo, DOP" aria-label="Cerca">
   </div>
-  <select id="sel" aria-label="Aggiornamento"></select>
-</div>
-<div class="ctl">
-  <div class="seg" role="group" aria-label="Vista">
-    <button type="button" data-v="riep" aria-pressed="true">Riepilogo</button>
-    <button type="button" data-v="linea" aria-pressed="false">A scalare per linea</button>
-    <button type="button" data-v="tot" aria-pressed="false">A scalare totale</button>
+  <div class="r">
+    <label>Giacenze <select class="s" id="src" aria-label="Giacenze"></select></label>
+    <label>Settimane <select class="s" id="wf" aria-label="Dalla settimana"></select>–<select class="s" id="wt" aria-label="Alla settimana"></select></label>
+    <label class="check"><input type="checkbox" id="np"> Conta i silos NON PRELEVARE</label>
   </div>
-  <label class="sel">Dalla settimana<select id="wf"></select></label>
-  <label class="sel">Alla settimana<select id="wt"></select></label>
-  <label class="chk"><input type="checkbox" id="np"> Conta anche i silos NON PRELEVARE</label>
-  <label class="chk" id="onlyw" hidden><input type="checkbox" id="only"> Solo righe che non bastano</label>
+  <div class="chips" id="chips" role="group" aria-label="Filtro"></div>
 </div>
-<div class="kpis" id="kpis"></div>
+
 <div id="out"></div>
 </main>
 <script src="../shared/vendor/firebase-app-compat.js"></script>
@@ -82,135 +89,142 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const nf=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
 const hl=n=>nf.format(Math.round(n*10)/10)+' hl';
 const when=s=>{try{return new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(s));}catch{return s;}};
-const wk=p=>{const [y,w]=String(p||'').split('-');return w?'sett. '+Number(w):'';};
-const wkL=p=>{const [y,w]=String(p||'').split('-');return w?'Settimana '+Number(w)+' · '+y:p;};
+const wk=p=>{const w=String(p||'').split('-')[1];return w?'Sett. '+Number(w):'';};
+const wkL=p=>{const [y,w]=String(p||'').split('-');return w?'sett. '+Number(w)+' · '+y:p;};
 const actKey=v=>{const c=String(v??'').trim().toUpperCase().replace(/\s+/g,'');return /^\d/.test(c)?'ACT'+c:c;};
 const num=v=>{const m=String(v??'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;};
+const K=v=>String(v??'').toUpperCase();
 const LINES=['DPET','D5K','D5KB','D10K','D5L','DEXCEL','DFIEL1','DFIEL2','DMANU1','DMANU2'];
 const li=l=>{const i=LINES.indexOf(l);return i<0?99:i;};
-const st={snaps:[],mode:'agg',idx:0,view:'riep',from:'',to:'',np:false,only:false,silos:null,tanks:null};
-try{const v=JSON.parse(localStorage.getItem('disp-ui')||'{}');if(v.view)st.view=v.view;st.np=!!v.np;st.only=!!v.only;}catch{}
-const save=()=>{try{localStorage.setItem('disp-ui',JSON.stringify({view:st.view,np:st.np,only:st.only}));}catch{}};
+const st={snaps:[],src:'0',view:'riep',from:'',to:'',np:false,q:'',filt:'prep',line:'',only:false,silos:null,tanks:null,live:false};
+try{const v=JSON.parse(localStorage.getItem('disp-ui2')||'{}');Object.assign(st,{view:v.view||st.view,np:!!v.np,only:!!v.only,filt:v.filt||st.filt});}catch{}
+const save=()=>{try{localStorage.setItem('disp-ui2',JSON.stringify({view:st.view,np:st.np,only:st.only,filt:st.filt}));}catch{}};
 
+/* ---------- giacenze ---------- */
 function liveActs(){
   const acts={};const add=(a,kind,item,q)=>{if(!a)return;const x=acts[a]||(acts[a]={hl:0,silos:[],tank:{n:0,hl:0}});x.hl+=q;if(kind==='s')x.silos.push(item);else{x.tank.n++;x.tank.hl+=q;}};
   for(const s of st.silos||[]){if(!s.cod)continue;const q=num(s.qta);if(q>0)add(actKey(s.cod),'s',{n:s.n,tipo:s.tipo==='Fermentatore'?'F':'S',hl:q,np:(s.flags||[]).includes('np')},q);}
   for(const t of st.tanks||[]){if(!t.articolo||t.stato==='svuotato')continue;const q=Number(t.hl)||0;if(q>0)add(actKey(t.articolo),'t',null,q);}
   return acts;
 }
-/* hl utilizzabili: senza i silos NON PRELEVARE, se non richiesto */
 const usable=a=>!a?0:st.np?a.hl:Math.max(0,a.hl-(a.silos||[]).filter(s=>s.np).reduce((t,s)=>t+s.hl,0));
+function current(){
+  if(!st.snaps.length)return null;
+  if(st.src==='live'){if(!st.silos||!st.tanks)return {wait:true};return {now:liveActs(),prev:st.snaps[0].acts||{},snap:st.snaps[0],label:'Giacenze di adesso, confrontate con l\'aggiornamento di '+when(st.snaps[0].at)};}
+  const i=Number(st.src)||0,s=st.snaps[i];return {now:s.acts||{},prev:st.snaps[i+1]?.acts||null,snap:s,label:'Giacenze dell\'aggiornamento di '+when(s.at)+(st.snaps[i+1]?', confrontate con quello di '+when(st.snaps[i+1].at):'')};
+}
+const inRange=r=>(!st.from||r.p>=st.from)&&(!st.to||r.p<=st.to);
+const match=(...v)=>!st.q||v.some(x=>K(x).includes(K(st.q)));
+
+/* ---------- pezzi di interfaccia ---------- */
+function level(have,want,c){const pct=want?Math.min(100,have/want*100):100;return `<div class="lvl" style="--c:${c}" role="img" aria-label="${esc(hl(have))} su ${esc(hl(want))}"><i style="width:${pct.toFixed(0)}%"></i></div>`;}
 function where(a){
   if(!a||!a.hl)return '<span class="sub">Niente in silo né in tank</span>';
-  return '<div class="where">'+(a.silos||[]).map(s=>`<span class="pill${s.np?' np':''}" title="${s.np?'Segnato NON PRELEVARE':''}">${s.tipo==='F'?'Ferm.':'Silo'} ${esc(s.n)} · ${esc(hl(s.hl))}${s.np?' · NP':''}</span>`).join('')
+  return '<div class="where">'+(a.silos||[]).map(s=>`<span class="pill${s.np?' np':''}"${s.np?' title="Segnato NON PRELEVARE"':''}>${s.tipo==='F'?'Ferm.':'Silo'} ${esc(s.n)} · ${esc(hl(s.hl))}${s.np?' · NP':''}</span>`).join('')
     +(a.tank&&a.tank.n?`<span class="pill t">${a.tank.n} tank · ${esc(hl(a.tank.hl))}</span>`:'')+'</div>';
 }
-function cover(have,want){
-  if(!want)return '';
-  if(have>=want-0.001)return '<span class="badge ok">basta</span>';
-  if(have>0)return `<span class="badge w">mancano ${esc(hl(want-have))}</span>`;
-  return '<span class="badge no">manca tutto</span>';
+function chips(items,cur){
+  $('#chips').innerHTML=items.map(([id,label,n,c,cb])=>`<button type="button" class="chip" data-f="${esc(id)}" aria-pressed="${id==='only'?st.only:cur===id}" style="${c?'--c:'+c+';':''}${cb?'--cb:'+cb:''}">${esc(label)}${n!=null?` <span class="n">${esc(n)}</span>`:''}</button>`).join('');
 }
-function item(act,a,need,extra){
-  const u=usable(a),np=a&&a.hl-u>0.001;
-  return `<div class="it"><div><span class="code">${esc(act)}</span><span class="sub">${esc(need?.prodotto||'')}</span>${need?`<span class="sub">${esc(wk(need.periodo))} · ${esc((need.linee||[]).join(', '))} · ${need.righe} ${need.righe===1?'riga':'righe'}</span>`:''}</div>
-  ${where(a)}<div class="qty"><b>${esc(hl(u))}</b>${np?`<span class="sub">+ ${esc(hl(a.hl-u))} non prelevare</span>`:''}${need?`<span class="sub">servono ${esc(hl(need.litri/100))}</span>`:''}${cover(u,need?need.litri/100:0)}${extra||''}</div></div>`;
-}
-function block(title,note,rows,color){
-  return `<section><h2 style="color:${color}">${title} <small>${rows.length}</small></h2>${note?`<p class="meta">${note}</p>`:''}<div class="list">${rows.length?rows.join(''):'<div class="empty">Nessuno.</div>'}</div></section>`;
-}
-/* righe del programma nell'intervallo di settimane scelto */
-function rows(snap){const r=(snap&&snap.righe)||[];return r.filter(x=>(!st.from||x.p>=st.from)&&(!st.to||x.p<=st.to));}
-function needsOf(rs){const n={};for(const r of rs){if(!r.act)continue;const x=n[r.act]||(n[r.act]={righe:0,litri:0,periodo:r.p,linee:[],prodotto:r.pr||''});x.righe++;x.litri+=r.lt||0;if(r.p<x.periodo)x.periodo=r.p;if(!x.linee.includes(r.l))x.linee.push(r.l);}return n;}
 
-function current(){
-  const snaps=st.snaps;if(!snaps.length)return null;
-  if(st.mode==='live'){if(!st.silos||!st.tanks)return {wait:true};return {now:liveActs(),prev:snaps[0].acts||{},snap:snaps[0],label:'Giacenze di adesso, confrontate con l\'aggiornamento di '+when(snaps[0].at)+'.'};}
-  const s=snaps[st.idx];return {now:s.acts||{},prev:snaps[st.idx+1]?.acts||null,snap:s,label:'Giacenze dell\'aggiornamento di '+when(s.at)+(snaps[st.idx+1]?', confrontate con quello di '+when(snaps[st.idx+1].at)+'.':' (il primo registrato: niente da confrontare).')};
-}
+/* ---------- vista per prodotto ---------- */
 function renderRiep(c){
-  const {now,prev}=c,rs=rows(c.snap),needs=c.snap.righe?needsOf(rs):(c.snap.needs||{});
-  const H=k=>usable(now[k]),P=k=>prev?usable(prev[k]):null,need=k=>needs[k],want=k=>need(k)?need(k).litri/100:0;
-  const keys=Object.keys(needs).sort((a,b)=>(needs[a].periodo||'').localeCompare(needs[b].periodo||'')||a.localeCompare(b,undefined,{numeric:true}));
-  const nuovi=prev?keys.filter(k=>H(k)>0&&!P(k)):[],cresciuti=prev?keys.filter(k=>P(k)>0&&H(k)>P(k)+0.01):[],finiti=prev?keys.filter(k=>P(k)>0&&!H(k)):[];
-  const mancanti=keys.filter(k=>!H(k)),scarsi=keys.filter(k=>H(k)>0&&H(k)<want(k)-0.001),ok=keys.filter(k=>H(k)>0&&H(k)>=want(k)-0.001);
-  kpis([[nuovi.length,'diventati disponibili','var(--ok)'],[mancanti.length,'ancora mancanti','var(--no)'],[scarsi.length,'non bastano','var(--warn)'],[ok.length,'coperti','var(--ink)']]);
-  const plus=k=>P(k)!=null?`<span class="sub">prima ${esc(hl(P(k)))}</span>`:'';
-  let h=prev?block('Diventati disponibili','Prodotti del programma che prima non c\'erano né in silo né in tank.',nuovi.map(k=>item(k,now[k],need(k))),'var(--ok)'):'';
-  h+=block('Ancora mancanti','Da preparare: nel programma ma non presenti in silo né in tank.',mancanti.map(k=>item(k,now[k],need(k))),'var(--no)');
-  h+=block('Presenti ma non bastano','Confronto con il totale delle settimane scelte. Per vedere dove finisce, usa «A scalare».',scarsi.map(k=>item(k,now[k],need(k),plus(k))),'var(--warn)');
-  if(prev&&cresciuti.length)h+=block('Aumentati','',cresciuti.map(k=>item(k,now[k],need(k),plus(k))),'var(--ok)');
-  if(prev&&finiti.length)h+=block('Non più disponibili','Prima c\'erano, ora non risultano in silo né in tank.',finiti.map(k=>item(k,now[k],need(k),plus(k))),'var(--no)');
-  h+=`<details><summary>Coperti (${ok.length})</summary><div class="list" style="margin-top:8px">${ok.map(k=>item(k,now[k],need(k))).join('')||'<div class="empty">Nessuno.</div>'}</div></details>`;
-  return h;
+  const rs=(c.snap.righe||[]).filter(inRange);
+  const needs={};for(const r of rs){if(!r.act)continue;const x=needs[r.act]||(needs[r.act]={righe:0,lt:0,p:r.p,linee:[],pr:r.pr||''});x.righe++;x.lt+=r.lt||0;if(r.p<x.p)x.p=r.p;if(!x.linee.includes(r.l))x.linee.push(r.l);}
+  const H=k=>usable(c.now[k]),P=k=>c.prev?usable(c.prev[k]):null,W=k=>needs[k].lt/100;
+  const all=Object.keys(needs).filter(k=>match(k,needs[k].pr)).sort((a,b)=>needs[a].p.localeCompare(needs[b].p)||(W(b)-H(b))-(W(a)-H(a)));
+  const groups={prep:all.filter(k=>!H(k)),short:all.filter(k=>H(k)>0&&H(k)<W(k)-0.001),nuovi:c.prev?all.filter(k=>H(k)>0&&!P(k)):[],ok:all.filter(k=>H(k)>0&&H(k)>=W(k)-0.001),tutti:all};
+  if(!groups[st.filt]||(st.filt==='nuovi'&&!c.prev))st.filt='prep';
+  chips([['prep','Da preparare',groups.prep.length,'var(--no)','var(--nobg)'],['short','Non bastano',groups.short.length,'var(--warn)','var(--warnbg)'],
+    ...(c.prev?[['nuovi','Nuovi disponibili',groups.nuovi.length,'var(--ok)','var(--okbg)']]:[]),['ok','Coperti',groups.ok.length,'var(--ok)','var(--okbg)'],['tutti','Tutti',all.length]],st.filt);
+  const list=groups[st.filt];
+  const note={prep:'Prodotti del programma che non sono né in silo né in tank.',short:'Ci sono, ma meno di quanto serve nelle settimane scelte. Per vedere su quale riga finiscono, usa «A scalare».',nuovi:'Prima non c\'erano, ora sì.',ok:'La giacenza copre tutto il fabbisogno delle settimane scelte.',tutti:''}[st.filt];
+  return (note?`<p class="legend">${note}</p>`:'')+`<div class="list">${list.length?list.map(k=>{
+    const n=needs[k],h=H(k),w=W(k),a=c.now[k],npH=a?a.hl-h:0,p=P(k);
+    const col=h>=w-0.001?'var(--ok)':h>0?'var(--warn)':'var(--no)';
+    const esito=h>=w-0.001?`<span class="badge ok">basta, restano ${esc(hl(h-w))}</span>`:h>0?`<span class="badge w">mancano ${esc(hl(w-h))}</span>`:'<span class="badge no">manca tutto</span>';
+    return `<div class="it"><div><span class="code">${esc(k)}</span><span class="sub">${esc(n.pr)}</span><span class="sub">da ${esc(wk(n.p).toLowerCase())} · ${esc(n.linee.join(', '))} · ${n.righe} ${n.righe===1?'riga':'righe'}</span></div>
+      <div class="mid">${level(h,w,col)}${where(a)}</div>
+      <div class="q2"><b>${esc(hl(h))}</b><span>servono ${esc(hl(w))}${p!=null&&Math.abs(p-h)>0.01?` · prima ${esc(hl(p))}`:''}${npH>0.01?` · ${esc(hl(npH))} non prelevare`:''}</span>${esito}</div></div>`;}).join(''):'<div class="empty">Nessun prodotto in questo gruppo.</div>'}</div>`;
 }
-/* a scalare: ogni riga consuma la giacenza del suo ACT, nell'ordine del programma */
-function scala(list,stock){
+
+/* ---------- a scalare ---------- */
+function scala(list,stock,start){
   let short=0,miss=0,noact=0;
   const out=list.map(r=>{
-    if(!r.act){noact++;return {r,noact:true};}
+    if(!r.act){noact++;return {r,na:true};}
     const need=(r.lt||0)/100,before=stock[r.act]??0,avail=Math.max(0,before),manca=Math.max(0,need-avail);
     stock[r.act]=before-need;if(manca>0.001){short++;miss+=manca;}
-    return {r,need,avail,after:Math.max(0,before-need),manca};
+    return {r,need,avail,after:Math.max(0,before-need),manca,start:start[r.act]||0};
   });
   return {out,short,miss,noact};
 }
-const HEAD='<div class="rw h"><span>Sett.</span><span>Articolo</span><span>ACT</span><span class="n">Servono</span><span class="n">Disponibili</span><span>Esito</span></div>';
+const HEAD='<div class="rw h"><span>Settimana</span><span>Articolo</span><span>ACT</span><span class="n">Servono</span><span>Giacenza prima → dopo</span><span>Esito</span></div>';
 function rowHtml(x,showLine){
-  const r=x.r;const art=`<div><span class="code">${esc(r.a)}</span>${r.o?` · <span class="sub" style="display:inline">${esc(r.o)}</span>`:''}<span class="sub">${esc(r.d)}</span></div>`;
-  if(x.noact)return `<div class="rw warn"><span>${esc(wk(r.p))}${showLine?' · '+esc(r.l):''}</span>${art}<span class="sub">ACT da assegnare</span><span class="n" data-l="servono">${esc(hl((r.lt||0)/100))}</span><span class="n"></span><span><span class="badge w">non calcolata</span></span></div>`;
+  const r=x.r,art=`<div><span class="code">${esc(r.a)}</span>${r.o?` <span class="sub" style="display:inline">${esc(r.o)}</span>`:''}<span class="sub">${esc(r.d)}</span></div>`;
+  const wkc=`<span class="wk">${esc(wk(r.p))}${showLine?' · '+esc(r.l):''}</span>`;
+  if(x.na)return `<div class="rw na">${wkc}${art}<span class="act sub">ACT da assegnare</span><span class="n need">${esc(hl((r.lt||0)/100))}</span><span class="lv"><span>non calcolata</span></span><span class="es"><span class="badge m">assegna l'ACT</span></span></div>`;
   const cls=x.manca>0.001?(x.avail>0?'warn':'bad'):'';
-  const esito=x.manca>0.001?(x.avail>0?`<span class="badge w">mancano ${esc(hl(x.manca))}</span>`:`<span class="badge no">mancano ${esc(hl(x.manca))}</span>`):`<span class="badge ok">ok</span><span class="sub">restano ${esc(hl(x.after))}</span>`;
-  return `<div class="rw ${cls}"><span>${esc(wk(r.p))}${showLine?' · '+esc(r.l):''}</span>${art}<div><span class="code">${esc(r.act)}</span><span class="sub">${esc(r.pr)}</span></div><span class="n" data-l="servono">${esc(hl(x.need))}</span><span class="n" data-l="disponibili">${esc(hl(x.avail))}</span><span>${esito}</span></div>`;
+  const col=x.manca>0.001?(x.avail>0?'var(--warn)':'var(--no)'):'var(--ok)';
+  const es=x.manca>0.001?`<span class="badge ${x.avail>0?'w':'no'}">mancano ${esc(hl(x.manca))}</span>`:'<span class="badge ok">ok</span>';
+  return `<div class="rw ${cls}">${wkc}${art}<div class="act"><span class="code">${esc(r.act)}</span><span class="sub">${esc(r.pr)}</span></div><span class="n need">${esc(hl(x.need))}</span>
+    <div class="lv">${level(x.after,x.start||x.need,col)}<span>${esc(hl(x.avail))} → ${esc(hl(x.after))}</span></div><span class="es">${es}</span></div>`;
 }
-function stockOf(now){const m={};for(const k in now)m[k]=usable(now[k]);return m;}
 function renderScala(c,perLine){
-  const rs=rows(c.snap);
-  if(!c.snap.righe)return '<p class="meta">Questo aggiornamento non contiene le righe del programma: scegli un aggiornamento più recente.</p>';
+  if(!c.snap.righe)return '<div class="list"><div class="empty">Questo aggiornamento non contiene le righe del programma: scegli un aggiornamento più recente.</div></div>';
+  const rs=(c.snap.righe||[]).filter(inRange);
+  const start={};for(const k in c.now)start[k]=usable(c.now[k]);
   let groups;
   if(perLine){const by=new Map();for(const r of rs){if(!by.has(r.l))by.set(r.l,[]);by.get(r.l).push(r);}
-    groups=[...by.entries()].sort((a,b)=>li(a[0])-li(b[0])||a[0].localeCompare(b[0])).map(([l,list])=>({title:'Linea '+l,list:list.sort((a,b)=>a.p.localeCompare(b.p)||a.r-b.r)}));}
-  else groups=[{title:'Tutte le linee, in ordine di programma',list:rs.slice().sort((a,b)=>a.p.localeCompare(b.p)||li(a.l)-li(b.l)||a.r-b.r)}];
-  let S=0,M=0,N=0,R=0;
-  const html=groups.map(g=>{const res=scala(g.list,stockOf(c.now));S+=res.short;M+=res.miss;N+=res.noact;R+=g.list.length;
-    const vis=st.only?res.out.filter(x=>x.noact||x.manca>0.001):res.out;
-    return `<div class="grp"><h3>${esc(g.title)} <small>${g.list.length} righe · ${res.short?`<b style="color:var(--no)">${res.short} non bastano, mancano ${esc(hl(res.miss))}</b>`:'tutte coperte'}${res.noact?` · ${res.noact} senza ACT`:''}</small></h3><div class="list">${vis.length?HEAD+vis.map(x=>rowHtml(x,!perLine)).join(''):'<div class="empty">Nessuna riga con problemi.</div>'}</div></div>`;}).join('');
-  kpis([[R,'righe da produrre','var(--ink)'],[S,'righe che non bastano','var(--no)'],[hl(M),'mancano in tutto','var(--warn)'],[N,'righe senza ACT','var(--mute)']]);
-  const note=perLine?'Ogni linea consuma la giacenza riga per riga, in ordine di programma, come se fosse la sola a usarla. Il conto insieme di tutte le linee è in «A scalare totale».':'Tutte le linee consumano la stessa giacenza, in ordine di settimana e di linea.';
-  return `<p class="meta">${note}${st.np?'':' I silos NON PRELEVARE non sono contati.'}</p>`+(rs.length?html:'<p class="meta">Nessuna riga da produrre nelle settimane scelte.</p>');
+    groups=[...by.entries()].sort((a,b)=>li(a[0])-li(b[0])||a[0].localeCompare(b[0])).map(([l,list])=>({id:l,title:'Linea '+l,list:list.sort((a,b)=>a.p.localeCompare(b.p)||a.r-b.r)}));}
+  else groups=[{id:'',title:'Tutte le linee in ordine di programma',list:rs.slice().sort((a,b)=>a.p.localeCompare(b.p)||li(a.l)-li(b.l)||a.r-b.r)}];
+  const res=groups.map(g=>({g,...scala(g.list,{...start},start)}));
+  if(perLine){
+    if(st.line&&!groups.some(g=>g.id===st.line))st.line='';
+    chips([['','Tutte le linee',null],...res.map(x=>[x.g.id,x.g.id,x.short||null,x.short?'var(--no)':null,x.short?'var(--nobg)':null]),['only','Solo righe che non bastano',null,'var(--must)']],st.line);
+  }else chips([['only','Solo righe che non bastano',null,'var(--must)']],null);
+  const vis=res.filter(x=>!perLine||!st.line||x.g.id===st.line);
+  const html=vis.map(x=>{
+    const rows=x.out.filter(o=>match(o.r.a,o.r.o,o.r.act,o.r.d)&&(!st.only||o.na||o.manca>0.001));
+    return `<div class="grp"><h3>${esc(x.g.title)} <span class="sub">${x.g.list.length} righe${x.short?` · <b style="color:var(--no)">${x.short} non bastano, mancano ${esc(hl(x.miss))}</b>`:' · tutte coperte'}${x.noact?` · ${x.noact} senza ACT`:''}</span></h3>
+      <div class="list">${rows.length?HEAD+rows.map(o=>rowHtml(o,!perLine)).join(''):'<div class="empty">Nessuna riga da mostrare.</div>'}</div></div>`;}).join('');
+  const note=perLine?'Ogni linea consuma la giacenza riga per riga, in ordine di programma, come se fosse la sola a usarla.':'Tutte le linee consumano la stessa giacenza, in ordine di settimana e di linea.';
+  return `<p class="legend">${note} La barra mostra quanto resta dopo la riga rispetto alla giacenza di partenza.${st.np?'':' I silos NON PRELEVARE non sono contati.'}</p>`+(rs.length?html:'<div class="list"><div class="empty">Nessuna riga da produrre nelle settimane scelte.</div></div>');
 }
-function kpis(a){$('#kpis').innerHTML=a.map(([n,t,c])=>`<div class="kpi" style="--c:${c}"><b>${esc(n)}</b><span>${t}</span></div>`).join('');}
-function fillWeeks(){
-  const snap=st.mode==='live'?st.snaps[0]:st.snaps[st.idx];const ps=[...new Set(((snap&&snap.righe)||[]).map(r=>r.p))].sort();
+
+/* ---------- comandi ---------- */
+function fillCtl(){
+  const s=st.snaps;
+  $('#src').innerHTML='<option value="live">Adesso, in tempo reale</option>'+s.map((x,i)=>`<option value="${i}">${esc(when(x.at))}${i===0?' (ultimo aggiornamento)':''}</option>`).join('');
+  $('#src').value=st.src;
+  const snap=st.src==='live'?s[0]:s[Number(st.src)||0];const ps=[...new Set(((snap&&snap.righe)||[]).map(r=>r.p))].sort();
   if(!ps.length){$('#wf').innerHTML=$('#wt').innerHTML='<option value="">–</option>';st.from=st.to='';return;}
   if(!ps.includes(st.from))st.from=ps[0];if(!ps.includes(st.to))st.to=ps[ps.length-1];if(st.from>st.to)st.to=st.from;
   const opt=v=>ps.map(p=>`<option value="${esc(p)}"${p===v?' selected':''}>${esc(wkL(p))}</option>`).join('');
   $('#wf').innerHTML=opt(st.from);$('#wt').innerHTML=opt(st.to);
 }
 function render(){
-  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));$('#onlyw').hidden=st.view==='riep';$('#np').checked=st.np;$('#only').checked=st.only;
-  if(!st.snaps.length){$('#meta').textContent='Nessun aggiornamento registrato ancora: la prima fotografia arriva al prossimo aggiornamento del programma.';$('#out').innerHTML='';$('#kpis').innerHTML='';return;}
-  const c=current();if(c.wait){$('#out').innerHTML='<p class="meta">Lettura di silos e tank…</p>';return;}
-  $('#meta').textContent=c.label+' Righe del programma non ancora fatte, '+(st.from&&st.to?(st.from===st.to?wkL(st.from).toLowerCase():'da '+wk(st.from)+' a '+wk(st.to)):'dalla settimana corrente')+'.';
+  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));$('#np').checked=st.np;
+  if(!st.snaps.length){$('#meta').textContent='Nessun aggiornamento registrato ancora: la prima fotografia arriva al prossimo aggiornamento del programma.';$('#out').innerHTML='';$('#chips').innerHTML='';return;}
+  const c=current();if(c.wait){$('#out').innerHTML='<div class="list"><div class="empty">Lettura di silos e tank…</div></div>';return;}
+  $('#meta').textContent=c.label+'. Righe non ancora fatte, '+(st.from===st.to?wkL(st.from):'da '+wkL(st.from)+' a '+wkL(st.to))+'.';
   $('#out').innerHTML=st.view==='riep'?renderRiep(c):renderScala(c,st.view==='linea');
 }
-function fillSel(){
-  $('#sel').innerHTML=st.snaps.map((s,i)=>`<option value="${i}">${esc(when(s.at))}${i===0?' (ultimo)':''}</option>`).join('');
-  $('#sel').value=String(st.idx);$('#sel').hidden=st.mode==='live';fillWeeks();
+function goLive(){
+  if(st.live)return;st.live=true;const fs=gcAuth.fs;
+  fs.collection('s_silos').onSnapshot(s=>{st.silos=s.docs.map(d=>d.data());if(st.src==='live')render();},()=>{});
+  fs.collection('t_tanks').onSnapshot(s=>{st.tanks=s.docs.map(d=>d.data());if(st.src==='live')render();},()=>{});
 }
-function setMode(m){st.mode=m;$('#m-agg').setAttribute('aria-pressed',m==='agg');$('#m-live').setAttribute('aria-pressed',m==='live');fillSel();render();}
-$('#m-agg').onclick=()=>setMode('agg');$('#m-live').onclick=()=>setMode('live');
-$('#sel').onchange=e=>{st.idx=Number(e.target.value)||0;fillWeeks();render();};
-$('#wf').onchange=e=>{st.from=e.target.value;if(st.to<st.from){st.to=st.from;fillWeeks();}render();};
-$('#wt').onchange=e=>{st.to=e.target.value;if(st.from>st.to){st.from=st.to;fillWeeks();}render();};
 $$('[data-v]').forEach(b=>b.onclick=()=>{st.view=b.dataset.v;save();render();});
+$('#src').onchange=e=>{st.src=e.target.value;if(st.src==='live')goLive();fillCtl();render();};
+$('#wf').onchange=e=>{st.from=e.target.value;if(st.to<st.from)st.to=st.from;fillCtl();render();};
+$('#wt').onchange=e=>{st.to=e.target.value;if(st.from>st.to)st.from=st.to;fillCtl();render();};
 $('#np').onchange=e=>{st.np=e.target.checked;save();render();};
-$('#only').onchange=e=>{st.only=e.target.checked;save();render();};
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim();render();},150);};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
+  if(st.view==='riep')st.filt=f;else if(f==='only')st.only=!st.only;else st.line=f;save();render();};
 gcAuth.ready.then(()=>{
-  const fs=gcAuth.fs;
-  fs.collection('disponibilita').orderBy('at','desc').limit(20).onSnapshot(s=>{st.snaps=s.docs.map(d=>d.data());if(st.idx>=st.snaps.length)st.idx=0;fillSel();render();},e=>{$('#meta').textContent='Non riesco a leggere gli aggiornamenti: '+e.message;});
-  fs.collection('s_silos').onSnapshot(s=>{st.silos=s.docs.map(d=>d.data());if(st.mode==='live')render();},()=>{});
-  fs.collection('t_tanks').onSnapshot(s=>{st.tanks=s.docs.map(d=>d.data());if(st.mode==='live')render();},()=>{});
+  gcAuth.fs.collection('disponibilita').orderBy('at','desc').limit(20).onSnapshot(s=>{st.snaps=s.docs.map(d=>d.data());if(st.src!=='live'&&Number(st.src)>=st.snaps.length)st.src='0';fillCtl();render();},e=>{$('#meta').textContent='Aggiornamenti non leggibili: '+e.message;});
 });
 }
 </script>

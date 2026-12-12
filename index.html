@@ -2,38 +2,101 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gestionale cantina</title>
-<meta name="theme-color" content="#1b2430">
+<meta name="theme-color" content="#2e1c14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/ui.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--ink:light-dark(#1b1a18,#ece8e2);--mute:light-dark(#625d55,#a39d94);--acc:#c8371e}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:900px;margin:0 auto;padding:28px 16px 40px}
-h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:8px 0 6px}
-p.sub{color:var(--mute);margin:0 0 24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
-a.app{display:block;background:var(--pan);border-radius:14px;padding:20px;text-decoration:none;color:inherit;border:1px solid #0000001a;min-height:120px}
-a.app:hover,a.app:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-a.app b{display:block;font-size:22px;margin-bottom:4px}
-a.app span{color:var(--mute);font-size:15px}
-a.app.big{grid-column:1/-1;border-top:5px solid var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0 22px}
+.top p{margin:4px 0 0;color:var(--mute);font-size:17px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+/* moduli */
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:14px 16px;background:var(--pan);border-radius:var(--r);border:1px solid var(--line);color:inherit;text-decoration:none}
+.mod:hover{border-color:var(--must)}
+.mod svg.ic{width:52px;height:52px;border-radius:12px;padding:10px;background:var(--pan2);color:var(--bals)}
+:root[data-theme=dark] .mod svg.ic{color:#f1e9e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mod svg.ic{color:#f1e9e2}}
+.mod b{display:block;font-family:var(--fc);font-size:21px;line-height:1.1}
+.mod .sub{margin-top:2px}
+.mod svg.go{width:20px;height:20px;color:var(--mute)}
+/* da preparare */
+.prep{background:var(--pan);border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
+.prep header{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.prep header h2{font-size:26px}
+.sum{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(120px,1fr) auto;gap:6px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .q{text-align:right;font-family:var(--fc);font-size:17px;font-weight:700;white-space:nowrap}
+.row .q span{display:block;font-family:var(--f);font-weight:500;font-size:13px;color:var(--mute)}
+.prep footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--bals);color:#fff;text-decoration:none;font-weight:600}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.mods{order:-1;gap:8px}.mod{grid-template-columns:40px minmax(0,1fr) 18px;gap:12px;padding:10px 12px}.mod svg.ic{width:40px;height:40px;padding:7px}.mod b{font-size:19px}.mod .sub{font-size:13.5px}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .lvl{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
 <main>
-<h1>Gestionale cantina</h1>
-<p class="sub">Tre programmi indipendenti che leggono e scrivono gli stessi dati.</p>
-<div class="grid">
-  <a class="app big" href="programma/"><b>Programma di produzione</b><span>Righe delle linee per settimana, con la disponibilità di ogni ACT in silo e in tank.</span></a>
-  <a class="app" href="programma/disponibilita.html"><b>Disponibilità</b><span>Cosa è diventato disponibile a ogni aggiornamento del programma, dove e quanti hl.</span></a>
-  <a class="app" href="silos/"><b>Registro silos</b><span>Giacenza, giro di controllo e movimenti dei silos.</span></a>
-  <a class="app" href="tank/"><b>Registro tank</b><span>Tank in giacenza, carichi, rilevamenti e svuotamenti.</span></a>
-</div>
+  <div class="top">
+    <div><h1>Gestionale cantina</h1><p id="today"></p></div>
+  </div>
+  <div class="lay">
+    <section class="prep" aria-labelledby="h-prep">
+      <header><h2 id="h-prep">Da preparare questa settimana</h2><p class="sub" id="prep-meta">Lettura dell'ultimo aggiornamento…</p><div class="sum" id="sum"></div></header>
+      <div id="prep-list"></div>
+      <footer><span class="sub" id="prep-note"></span><a class="btn" href="programma/disponibilita.html">Apri la disponibilità</a></footer>
+    </section>
+    <nav class="mods" aria-label="Programmi">
+      <a class="mod" href="programma/"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="3"/><path d="M10 11h12M10 16h12M10 21h7"/></svg><div><b>Programma</b><span class="sub" id="m-prog">Produzione delle linee per settimana</span></div><svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></a>
+      <a class="mod" href="silos/"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9c0-2.8 3.1-5 7-5s7 2.2 7 5v15l-3 4h-8l-3-4z"/><path d="M9 15h14"/></svg><div><b>Silos</b><span class="sub" id="m-silos">Giacenza e giro di controllo</span></div><svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></a>
+      <a class="mod" href="tank/"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="20" height="18" rx="2"/><path d="M6 11h20M6 17h20M10 23v4M22 23v4"/></svg><div><b>Tank</b><span class="sub" id="m-tank">Carichi, rilevamenti, svuotamenti</span></div><svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></a>
+      <a class="mod" href="programma/disponibilita.html"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 25a11 11 0 1 1 22 0"/><path d="M16 25l5-8"/></svg><div><b>Disponibilità</b><span class="sub" id="m-disp">Cosa c'è, cosa manca, a scalare</span></div><svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></a>
+    </nav>
+  </div>
 </main>
 <script src="shared/vendor/firebase-app-compat.js"></script>
 <script src="shared/vendor/firebase-auth-compat.js"></script>
 <script src="shared/vendor/firebase-firestore-compat.js"></script>
 <script src="shared/fb.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+const hl=n=>nf.format(Math.round(n*10)/10)+' hl';
+const when=s=>{try{return new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(s));}catch{return s;}};
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=t.getUTCFullYear();return y+'-'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0');}
+const week=isoWeek(new Date());
+const day=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+$('#today').textContent=day.charAt(0).toUpperCase()+day.slice(1)+', settimana '+Number(week.split('-')[1]);
+const usable=a=>!a?0:Math.max(0,a.hl-(a.silos||[]).filter(s=>s.np).reduce((t,s)=>t+s.hl,0));
+function render(snap){
+  if(!snap){$('#prep-meta').textContent='Nessun aggiornamento registrato ancora.';return;}
+  const acts=snap.acts||{},rows=(snap.righe||[]).filter(r=>r.p===week&&r.act);
+  const need={};for(const r of rows){const n=need[r.act]||(need[r.act]={lt:0,righe:0,linee:new Set(),pr:r.pr});n.lt+=r.lt||0;n.righe++;n.linee.add(r.l);}
+  const list=Object.entries(need).map(([k,n])=>({k,...n,want:n.lt/100,have:usable(acts[k])})).filter(x=>x.have<x.want-0.001)
+    .sort((a,b)=>(a.have>0)-(b.have>0)||(b.want-b.have)-(a.want-a.have));
+  const miss=list.filter(x=>!x.have).length,short=list.length-miss,ok=Object.keys(need).length-list.length;
+  $('#prep-meta').textContent='Giacenze di '+when(snap.at)+', confrontate con le righe non ancora fatte di questa settimana.';
+  $('#sum').innerHTML=`<span class="badge no">${miss} mancano</span><span class="badge w">${short} non bastano</span><span class="badge ok">${ok} coperti</span>`;
+  $('#prep-list').innerHTML=list.length?list.slice(0,8).map(x=>{const pct=Math.min(100,x.want?x.have/x.want*100:0);
+    return `<div class="row"><div><span class="code">${esc(x.k)}</span><span class="sub">${esc(x.pr||'')} · ${esc([...x.linee].join(', '))}</span></div>
+    <div class="lvl" style="--c:${x.have?'var(--warn)':'var(--no)'}" role="img" aria-label="${esc(hl(x.have))} su ${esc(hl(x.want))}"><i style="width:${pct.toFixed(0)}%"></i></div>
+    <div class="q">${x.have?'mancano '+esc(hl(x.want-x.have)):'manca tutto'}<span>servono ${esc(hl(x.want))}</span></div></div>`;}).join(''):'<div class="empty">Questa settimana è tutto coperto.</div>';
+  $('#prep-note').textContent=list.length>8?'Altri '+(list.length-8)+' prodotti nella pagina Disponibilità.':'';
+  let tn=0,th=0,sn=0;for(const a of Object.values(acts)){tn+=a.tank?.n||0;th+=a.tank?.hl||0;sn+=(a.silos||[]).length;}
+  $('#m-tank').textContent=tn+' tank in giacenza · '+hl(th);
+  $('#m-silos').textContent=sn+' silos con prodotto';
+  $('#m-disp').textContent=(miss+short)?(miss+short)+' prodotti da preparare questa settimana':'Questa settimana è tutto coperto';
+}
+gcAuth.ready.then(()=>{
+  const fs=gcAuth.fs;
+  fs.collection('disponibilita').orderBy('at','desc').limit(1).onSnapshot(s=>render(s.docs[0]?.data()),e=>{$('#prep-meta').textContent='Aggiornamenti non leggibili: '+e.message;});
+  fs.doc('stato/corrente').onSnapshot(s=>{const d=s.data();if(d&&d.importedAt)$('#m-prog').textContent='Aggiornato '+when(d.lastCheckAt||d.importedAt).replace(/^\w/,c=>c.toLowerCase());},()=>{});
+});
+}
+</script>
 </body>
 </html>

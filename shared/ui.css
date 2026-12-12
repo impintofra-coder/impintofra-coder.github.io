@@ -1,0 +1,47 @@
+/* Gestionale cantina – stile comune di Home e Disponibilità.
+   Colori presi dalla cantina: acciaio dei silos, aceto balsamico, mosto. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef0ed,#15100d);--pan:light-dark(#ffffff,#211915);--pan2:light-dark(#f6f7f4,#1b1411);
+  --ink:light-dark(#24160f,#f1e9e2);--mute:light-dark(#66605a,#b2a69c);--line:light-dark(#dadfdb,#3a2d25);
+  --bals:#2e1c14;--must:light-dark(#7a2e4f,#d987ad);--mustbg:light-dark(#f4e6ed,#3a1f2c);
+  --ok:light-dark(#1f7a4d,#5fd19a);--okbg:light-dark(#e2f3ea,#163325);
+  --warn:light-dark(#9a5b00,#f2b54b);--warnbg:light-dark(#fbf0dc,#3a2a10);
+  --no:light-dark(#b42318,#ff8a7a);--nobg:light-dark(#fbe7e5,#3d1714);
+  --tank:light-dark(#2c5d8a,#8fc0ee);--tankbg:light-dark(#e3edf6,#172636);
+  --r:14px;--f:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--fc:"Barlow Semi Condensed","Barlow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);font-variant-numeric:tabular-nums;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--must);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+h1,h2,h3{font-family:var(--fc);font-weight:700;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.02}
+h2{font-size:22px;line-height:1.15}
+.sub{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.code{font-family:var(--fc);font-weight:700;font-size:17px;letter-spacing:.01em}
+.empty{padding:28px 16px;color:var(--mute);text-align:center}
+
+/* livello: la barra che dice quanto c'è rispetto a quanto serve */
+.lvl{position:relative;height:10px;border-radius:5px;background:var(--pan2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.lvl i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--c,var(--ok))}
+.lvl b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7}
+
+/* segmenti e chip */
+.seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--bals);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--c,var(--bals));box-shadow:inset 0 0 0 1px var(--c,var(--bals));color:var(--c,var(--ink))}
+.chip .n{font-family:var(--fc);font-size:15px;min-width:24px;padding:0 7px;border-radius:999px;background:var(--cb,var(--pan2));color:var(--c,var(--ink));text-align:center}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.w{background:var(--warnbg);color:var(--warn)}.badge.no{background:var(--nobg);color:var(--no)}.badge.m{background:var(--mustbg);color:var(--must)}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:7px;padding:2px 8px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+.pill.t{background:var(--tankbg);color:var(--tank)}.pill.np{background:var(--nobg);color:var(--no)}
+select.s{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--pan);padding:0 10px;font-weight:600;font-size:15px;max-width:100%}
+.check{display:inline-flex;align-items:center;gap:8px;min-height:42px;font-size:15px;color:var(--mute);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--must)}

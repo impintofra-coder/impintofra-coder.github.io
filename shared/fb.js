@@ -19,19 +19,23 @@ const APPS=[['programma','Programma'],['silos','Silos'],['tank','Tank'],['progra
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),fs=firebase.firestore();
 try{fs.settings({ignoreUndefinedProperties:true,merge:true});}catch(e){}
+/* copia locale: riapre le pagine leggendo dal server solo ciò che è cambiato */
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(e){}
 
 /* ---------- barra in alto e schermata di accesso ---------- */
-const css=`#gc-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 10px;background:#1b2430;color:#cfd6df;font:600 13px/1.2 system-ui,sans-serif;position:relative;z-index:50}
-#gc-bar a{color:#cfd6df;text-decoration:none;padding:7px 9px;border-radius:6px}#gc-bar a:hover{background:#ffffff1a;color:#fff}#gc-bar a[aria-current]{color:#fff;background:#ffffff22}
-#gc-bar .sp{flex:1}#gc-bar button{font:inherit;color:#cfd6df;background:none;border:1px solid #ffffff33;border-radius:6px;padding:5px 9px;cursor:pointer}
-#gc-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#f3f1ee;font:16px/1.5 system-ui,sans-serif;color:#1b2430;padding:20px}
+const css=`#gc-bar{display:flex;align-items:center;gap:2px;padding:6px max(10px,env(safe-area-inset-left));background:#2e1c14;color:#e9ddd3;font:600 14px/1.2 "Barlow",system-ui,sans-serif;position:relative;z-index:50;overflow-x:auto;scrollbar-width:none}
+#gc-bar::-webkit-scrollbar{display:none}
+#gc-bar a{flex:none;color:#d8c8bb;text-decoration:none;padding:8px 11px;border-radius:8px}#gc-bar a:hover{background:#ffffff14;color:#fff}#gc-bar a[aria-current]{color:#2e1c14;background:#f1e9e2}
+#gc-bar a.home{font-weight:800;color:#fff;margin-right:6px}
+#gc-bar .sp{flex:1 0 8px}#gc-bar .me{flex:none;color:#b9a79a;font-weight:500;margin-right:6px;white-space:nowrap}#gc-bar button{flex:none;font:inherit;color:#e9ddd3;background:none;border:1px solid #ffffff33;border-radius:8px;padding:6px 10px;cursor:pointer}
+#gc-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#eef0ed;font:16px/1.5 system-ui,sans-serif;color:#1b2430;padding:20px}
 #gc-gate .card{background:#fff;border-radius:16px;box-shadow:0 10px 40px #0002;padding:28px;max-width:400px;width:100%;text-align:center}
 #gc-gate h1{font-size:22px;margin:0 0 6px}#gc-gate p{margin:8px 0;color:#5b6675}
-#gc-gate button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#1a5fb4;color:#fff;cursor:pointer;margin-top:12px}
+#gc-gate button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#7a2e4f;color:#fff;cursor:pointer;margin-top:12px}
 #gc-gate button.sec{background:#e7e4df;color:#1b2430}
 #gc-gate form{display:grid;gap:8px;margin-top:10px;text-align:left}#gc-gate label{font-size:14px;font-weight:600}
 #gc-gate input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid #c9ccd1;border-radius:10px;width:100%;background:transparent;color:inherit}
-#gc-gate .row{display:flex;gap:8px;flex-wrap:wrap}#gc-gate .row button{flex:1}#gc-gate .lnk{background:none;color:#1a5fb4;min-height:36px;padding:0;margin:0;font-weight:500}
+#gc-gate .row{display:flex;gap:8px;flex-wrap:wrap}#gc-gate .row button{flex:1}#gc-gate .lnk{background:none;color:#7a2e4f;min-height:36px;padding:0;margin:0;font-weight:500}
 #gc-gate .err{color:#b91c1c;font-size:14px;min-height:20px;margin:0}#gc-gate hr{border:0;border-top:1px solid #0001;margin:14px 0 4px}
 @media(prefers-color-scheme:dark){#gc-gate{background:#14171c;color:#e8ecf1}#gc-gate .card{background:#1f242c}#gc-gate p{color:#9aa5b3}}`;
 function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
@@ -61,8 +65,8 @@ function bindPw(f){
 function hideGate(){if(gate){gate.remove();gate=null;}}
 function bar(user){onBody(()=>{let b=document.getElementById('gc-bar');if(!b){b=el('div',{id:'gc-bar'});document.body.prepend(b);}
   const here=location.pathname;
-  b.innerHTML='<a href="'+ROOT+'">Gestionale</a>'+APPS.map(([p,n])=>{const href=ROOT+p+(p.endsWith('.html')?'':'/');const cur=here.endsWith('/'+p+'/')||here.endsWith('/'+p+'/index.html')||here.endsWith('/'+p);return '<a href="'+href+'"'+(cur?' aria-current="page"':'')+'>'+n+'</a>';}).join('')
-   +(isAdmin(user)?'<a href="'+ROOT+'utenti/">Utenti</a>':'')+'<span class="sp"></span><span title="'+esc(user.email)+'">'+esc((user.displayName||user.email||'').split(' ')[0])+'</span><button type="button">Esci</button>';
+  b.innerHTML='<a class="home" href="'+ROOT+'">Cantina</a>'+APPS.map(([p,n])=>{const href=ROOT+p+(p.endsWith('.html')?'':'/');const cur=here.endsWith('/'+p+'/')||here.endsWith('/'+p+'/index.html')||here.endsWith('/'+p);return '<a href="'+href+'"'+(cur?' aria-current="page"':'')+'>'+n+'</a>';}).join('')
+   +(isAdmin(user)?'<a href="'+ROOT+'utenti/">Utenti</a>':'')+'<span class="sp"></span><span class="me" title="'+esc(user.email)+'">'+esc((user.displayName||user.email||'').split(/[ @]/)[0])+'</span><button type="button">Esci</button>';
   b.querySelector('button').onclick=()=>auth.signOut();});}
 function isAdmin(u){return !!u&&(u.email||'').toLowerCase()===ADMIN;}
 async function login(){
