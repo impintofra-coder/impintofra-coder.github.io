@@ -29,6 +29,10 @@ const css=`#gc-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;paddin
 #gc-gate h1{font-size:22px;margin:0 0 6px}#gc-gate p{margin:8px 0;color:#5b6675}
 #gc-gate button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#1a5fb4;color:#fff;cursor:pointer;margin-top:12px}
 #gc-gate button.sec{background:#e7e4df;color:#1b2430}
+#gc-gate form{display:grid;gap:8px;margin-top:10px;text-align:left}#gc-gate label{font-size:14px;font-weight:600}
+#gc-gate input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid #c9ccd1;border-radius:10px;width:100%;background:transparent;color:inherit}
+#gc-gate .row{display:flex;gap:8px;flex-wrap:wrap}#gc-gate .row button{flex:1}#gc-gate .lnk{background:none;color:#1a5fb4;min-height:36px;padding:0;margin:0;font-weight:500}
+#gc-gate .err{color:#b91c1c;font-size:14px;min-height:20px;margin:0}#gc-gate hr{border:0;border-top:1px solid #0001;margin:14px 0 4px}
 @media(prefers-color-scheme:dark){#gc-gate{background:#14171c;color:#e8ecf1}#gc-gate .card{background:#1f242c}#gc-gate p{color:#9aa5b3}}`;
 function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +40,24 @@ let gate=null;
 function onBody(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f);}
 onBody(()=>{document.head.append(el('style',{},css));});
 function showGate(html){onBody(()=>{if(!gate){gate=el('div',{id:'gc-gate'});document.body.append(gate);}gate.innerHTML='<div class="card">'+html+'</div>';
-  const b=gate.querySelector('[data-login]');if(b)b.onclick=login;const o=gate.querySelector('[data-logout]');if(o)o.onclick=()=>auth.signOut();});}
+  const b=gate.querySelector('[data-login]');if(b)b.onclick=login;const o=gate.querySelector('[data-logout]');if(o)o.onclick=()=>auth.signOut();
+  const f=gate.querySelector('form[data-pw]');if(f)bindPw(f);
+  const r=gate.querySelector('[data-resend]');if(r)r.onclick=async()=>{try{await auth.currentUser.sendEmailVerification();r.textContent='Email inviata di nuovo';}catch(e){r.textContent='Riprova tra poco';}};
+  const c=gate.querySelector('[data-checked]');if(c)c.onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);check(auth.currentUser);};});}
+const PWFORM='<form data-pw><label for="gc-em">Email</label><input id="gc-em" type="email" autocomplete="username" required><label for="gc-pw">Password</label><input id="gc-pw" type="password" autocomplete="current-password" minlength="6" required><p class="err" id="gc-err"></p><div class="row"><button type="submit" data-act="in">Entra</button><button type="button" class="sec" data-act="new">Crea account</button></div><button type="button" class="lnk" data-act="reset">Password dimenticata?</button></form><hr><button type="button" class="sec" data-login>Accedi con Google</button>';
+const ERR={'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Password non corretta.','auth/user-not-found':'Nessun account con questa email: tocca «Crea account».','auth/email-already-in-use':'Esiste già un account con questa email: tocca «Entra» (o «Password dimenticata?»).','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/invalid-email':'Email non valida.','auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto.','auth/network-request-failed':'Connessione assente.'};
+function bindPw(f){
+  const em=f.querySelector('#gc-em'),pw=f.querySelector('#gc-pw'),err=f.querySelector('#gc-err');
+  const go=async act=>{err.textContent='';const e=em.value.trim().toLowerCase(),p=pw.value;
+    try{
+      if(act==='reset'){if(!e){err.textContent='Scrivi prima la tua email.';return;}await auth.sendPasswordResetEmail(e);err.textContent='Ti ho mandato un\'email per scegliere una nuova password.';return;}
+      if(!e||p.length<6){err.textContent='Scrivi email e password (almeno 6 caratteri).';return;}
+      if(act==='new'){const c=await auth.createUserWithEmailAndPassword(e,p);await c.user.sendEmailVerification();}
+      else await auth.signInWithEmailAndPassword(e,p);
+    }catch(x){err.textContent=ERR[x&&x.code]||(x&&x.message)||'Accesso non riuscito.';}};
+  f.addEventListener('submit',ev=>{ev.preventDefault();go('in');});
+  f.querySelectorAll('[data-act]').forEach(b=>{if(b.dataset.act!=='in')b.onclick=()=>go(b.dataset.act);});
+}
 function hideGate(){if(gate){gate.remove();gate=null;}}
 function bar(user){onBody(()=>{let b=document.getElementById('gc-bar');if(!b){b=el('div',{id:'gc-bar'});document.body.prepend(b);}
   const here=location.pathname;
@@ -48,9 +69,8 @@ async function login(){
   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await auth.signInWithPopup(p);}
   catch(e){
-    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return auth.signInWithRedirect(p);
-    if(e&&e.code==='auth/popup-closed-by-user')return;
-    showGate('<h1>Accesso non riuscito</h1><p>'+esc(e&&e.message||e)+'</p><button data-login>Riprova</button>');
+    if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))return;
+    showGate('<h1>Accesso con Google non riuscito</h1><p>Su alcuni cellulari l\'accesso con Google non funziona dentro le app. Usa email e password qui sotto.</p>'+PWFORM);
   }
 }
 
@@ -59,10 +79,13 @@ let current=null,resolveReady;
 const ready=new Promise(r=>resolveReady=r);
 window.gcAuth={ready,get user(){return current;},isAdmin:()=>isAdmin(current),fs,firebase,ADMIN,ROOT};
 showGate('<h1>Gestionale cantina</h1><p>Collegamento in corso…</p>');
-auth.getRedirectResult().catch(()=>{});
 auth.onAuthStateChanged(async u=>{
-  if(!u){current=null;showGate('<h1>Gestionale cantina</h1><p>Accedi con il tuo account Google per usare tank, silos e programma.</p><button data-login>Accedi con Google</button>');return;}
+  if(!u){current=null;showGate('<h1>Gestionale cantina</h1><p>Accedi per usare tank, silos e programma. La prima volta tocca «Crea account» con la tua email.</p>'+PWFORM);return;}
+  check(u);
+});
+async function check(u){
   const email=(u.email||'').toLowerCase();
+  if(!u.emailVerified){showGate('<h1>Conferma la tua email</h1><p>Ti abbiamo mandato un\'email a <b>'+esc(email)+'</b>. Aprila e tocca il link di conferma (guarda anche nello spam), poi torna qui.</p><button data-checked>Ho confermato</button><div class="row" style="margin-top:8px"><button class="sec" data-resend>Rimanda l\'email</button><button class="sec" data-logout>Esci</button></div>');return;}
   if(!isAdmin(u)){
     let ok=false;try{ok=(await fs.doc('utenti/'+email).get()).exists;}catch(e){ok=false;}
     if(!ok){showGate('<h1>Account non abilitato</h1><p>Hai fatto l\'accesso come <b>'+esc(email)+'</b>, ma questo account non è ancora abilitato.</p><p>Chiedi all\'amministratore di aggiungerlo nella pagina Utenti.</p><button class="sec" data-logout>Cambia account</button>');return;}
@@ -70,7 +93,7 @@ auth.onAuthStateChanged(async u=>{
   current=u;hideGate();bar(u);
   fs.doc('profili/'+u.uid).set({name:u.displayName||email,email,at:new Date().toISOString()},{merge:true}).catch(()=>{});
   resolveReady(u);
-});
+}
 
 /* ---------- archivio: stessa forma dell'archivio degli artefatti ---------- */
 function wrapQuery(q){return{
