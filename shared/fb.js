@@ -1,0 +1,127 @@
+/* Gestionale cantina – collegamento a Firebase condiviso da Programma, Silos e Tank.
+   Ogni app è indipendente ma legge e scrive lo stesso database Firestore.
+   Questo file fornisce window.claude.use(...) con la stessa forma usata dalle pagine
+   quando erano artefatti, così il codice delle app resta quasi invariato. */
+(function(){
+'use strict';
+const CFG={
+  apiKey:"AIzaSyBr9ao6iMnmmscKGtSeSMIqxvXaqNKzakw",
+  authDomain:"gestionale-cantina-dng.firebaseapp.com",
+  projectId:"gestionale-cantina-dng",
+  storageBucket:"gestionale-cantina-dng.firebasestorage.app",
+  messagingSenderId:"396268958435",
+  appId:"1:396268958435:web:17dcacaf8c6f364ddd8bd6"
+};
+const ADMIN='impintofra@gmail.com';
+const ROOT=(document.currentScript&&document.currentScript.src||'').replace(/shared\/fb\.js.*$/,'');
+const APPS=[['programma','Programma'],['silos','Silos'],['tank','Tank'],['programma/disponibilita.html','Disponibilità']];
+
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),fs=firebase.firestore();
+try{fs.settings({ignoreUndefinedProperties:true,merge:true});}catch(e){}
+
+/* ---------- barra in alto e schermata di accesso ---------- */
+const css=`#gc-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 10px;background:#1b2430;color:#cfd6df;font:600 13px/1.2 system-ui,sans-serif;position:relative;z-index:50}
+#gc-bar a{color:#cfd6df;text-decoration:none;padding:7px 9px;border-radius:6px}#gc-bar a:hover{background:#ffffff1a;color:#fff}#gc-bar a[aria-current]{color:#fff;background:#ffffff22}
+#gc-bar .sp{flex:1}#gc-bar button{font:inherit;color:#cfd6df;background:none;border:1px solid #ffffff33;border-radius:6px;padding:5px 9px;cursor:pointer}
+#gc-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#f3f1ee;font:16px/1.5 system-ui,sans-serif;color:#1b2430;padding:20px}
+#gc-gate .card{background:#fff;border-radius:16px;box-shadow:0 10px 40px #0002;padding:28px;max-width:400px;width:100%;text-align:center}
+#gc-gate h1{font-size:22px;margin:0 0 6px}#gc-gate p{margin:8px 0;color:#5b6675}
+#gc-gate button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#1a5fb4;color:#fff;cursor:pointer;margin-top:12px}
+#gc-gate button.sec{background:#e7e4df;color:#1b2430}
+@media(prefers-color-scheme:dark){#gc-gate{background:#14171c;color:#e8ecf1}#gc-gate .card{background:#1f242c}#gc-gate p{color:#9aa5b3}}`;
+function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let gate=null;
+function onBody(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f);}
+onBody(()=>{document.head.append(el('style',{},css));});
+function showGate(html){onBody(()=>{if(!gate){gate=el('div',{id:'gc-gate'});document.body.append(gate);}gate.innerHTML='<div class="card">'+html+'</div>';
+  const b=gate.querySelector('[data-login]');if(b)b.onclick=login;const o=gate.querySelector('[data-logout]');if(o)o.onclick=()=>auth.signOut();});}
+function hideGate(){if(gate){gate.remove();gate=null;}}
+function bar(user){onBody(()=>{let b=document.getElementById('gc-bar');if(!b){b=el('div',{id:'gc-bar'});document.body.prepend(b);}
+  const here=location.pathname;
+  b.innerHTML='<a href="'+ROOT+'">Gestionale</a>'+APPS.map(([p,n])=>{const href=ROOT+p+(p.endsWith('.html')?'':'/');const cur=here.endsWith('/'+p+'/')||here.endsWith('/'+p+'/index.html')||here.endsWith('/'+p);return '<a href="'+href+'"'+(cur?' aria-current="page"':'')+'>'+n+'</a>';}).join('')
+   +(isAdmin(user)?'<a href="'+ROOT+'utenti/">Utenti</a>':'')+'<span class="sp"></span><span title="'+esc(user.email)+'">'+esc((user.displayName||user.email||'').split(' ')[0])+'</span><button type="button">Esci</button>';
+  b.querySelector('button').onclick=()=>auth.signOut();});}
+function isAdmin(u){return !!u&&(u.email||'').toLowerCase()===ADMIN;}
+async function login(){
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(p);}
+  catch(e){
+    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return auth.signInWithRedirect(p);
+    if(e&&e.code==='auth/popup-closed-by-user')return;
+    showGate('<h1>Accesso non riuscito</h1><p>'+esc(e&&e.message||e)+'</p><button data-login>Riprova</button>');
+  }
+}
+
+/* ---------- stato di accesso ---------- */
+let current=null,resolveReady;
+const ready=new Promise(r=>resolveReady=r);
+window.gcAuth={ready,get user(){return current;},isAdmin:()=>isAdmin(current),fs,firebase,ADMIN,ROOT};
+showGate('<h1>Gestionale cantina</h1><p>Collegamento in corso…</p>');
+auth.getRedirectResult().catch(()=>{});
+auth.onAuthStateChanged(async u=>{
+  if(!u){current=null;showGate('<h1>Gestionale cantina</h1><p>Accedi con il tuo account Google per usare tank, silos e programma.</p><button data-login>Accedi con Google</button>');return;}
+  const email=(u.email||'').toLowerCase();
+  if(!isAdmin(u)){
+    let ok=false;try{ok=(await fs.doc('utenti/'+email).get()).exists;}catch(e){ok=false;}
+    if(!ok){showGate('<h1>Account non abilitato</h1><p>Hai fatto l\'accesso come <b>'+esc(email)+'</b>, ma questo account non è ancora abilitato.</p><p>Chiedi all\'amministratore di aggiungerlo nella pagina Utenti.</p><button class="sec" data-logout>Cambia account</button>');return;}
+  }
+  current=u;hideGate();bar(u);
+  fs.doc('profili/'+u.uid).set({name:u.displayName||email,email,at:new Date().toISOString()},{merge:true}).catch(()=>{});
+  resolveReady(u);
+});
+
+/* ---------- archivio: stessa forma dell'archivio degli artefatti ---------- */
+function wrapQuery(q){return{
+  get:o=>q.get(o),onSnapshot:(...a)=>q.onSnapshot(...a),
+  where:(...a)=>wrapQuery(q.where(...a)),orderBy:(...a)=>wrapQuery(q.orderBy(...a)),limit:n=>wrapQuery(q.limit(n))};}
+function wrapCol(c){const w=wrapQuery(c);w.id=c.id;w.path=c.path;w.doc=id=>wrapDoc(id===undefined?c.doc():c.doc(id));w.add=d=>c.add(d);return w;}
+function wrapDoc(r){return{id:r.id,path:r.path,
+  get:o=>r.get(o),set:(d,o)=>r.set(d,o||{}),
+  update:d=>r.set(d,{merge:true}),   // come l'archivio di prima: unisce i campi annidati
+  delete:()=>r.delete(),onSnapshot:(...a)=>r.onSnapshot(...a),collection:p=>wrapCol(r.collection(p))};}
+const db=Object.freeze({collection:p=>wrapCol(fs.collection(p)),doc:p=>wrapDoc(fs.doc(p))});
+
+/* ---------- file grandi (programma, modifiche): compressi e divisi in parti ---------- */
+const PART=900000;
+function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s);}
+function unb64(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function gzip(text){return new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());}
+async function gunzip(bytes){return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+async function putFile(name,text){
+  const data=b64(await gzip(text)),n=Math.max(1,Math.ceil(data.length/PART));
+  const ref=fs.collection('file').doc();
+  for(let i=0;i<n;i++)await ref.collection('p').doc(String(i)).set({b:data.slice(i*PART,(i+1)*PART)});
+  await ref.set({name,parti:n,at:new Date().toISOString(),by:current&&current.uid||''});
+  return ref.id;
+}
+const fileCache=new Map();
+window.fbAsset=function(id){
+  if(!fileCache.has(id))fileCache.set(id,(async()=>{
+    const d=await fs.doc('file/'+id).get();if(!d.exists)throw Error('File condiviso non trovato.');
+    const n=d.data().parti||1,parts=[];
+    for(let i=0;i<n;i++){const p=await fs.doc('file/'+id+'/p/'+i).get();parts.push(p.data().b);}
+    return JSON.parse(await gunzip(unb64(parts.join(''))));
+  })().catch(e=>{fileCache.delete(id);throw e;}));
+  return fileCache.get(id);
+};
+/* file di dati privati (anagrafiche): indicati nel documento config/files */
+window.gcJSON=name=>ready.then(async()=>{const m=(await fs.doc('config/files').get()).data()||{};if(!m[name])throw Error('Dati «'+name+'» non trovati.');return window.fbAsset(m[name]);});
+const assets=Object.freeze({upload:async f=>({id:await putFile(f.name||'file.json',await f.text())})});
+
+/* ---------- utente, nomi, download ---------- */
+const user=Object.freeze({
+  id:async()=>current.uid,
+  can:async()=>true,
+  profiles:async ids=>{const out={};await Promise.all(ids.map(async id=>{try{const s=await fs.doc('profili/'+id).get();out[id]=s.exists?{name:s.data().name,isMe:id===current.uid}:{isMe:id===current.uid};}catch(e){}}));return out;}
+});
+const downloads=Object.freeze({save:async({filename,data})=>{
+  const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+}});
+
+const caps={db,user,downloads,assets};
+window.claude=Object.freeze({use:name=>ready.then(()=>caps[name]||null)});
+})();

@@ -1,0 +1,1206 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Registro Tank Cantina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: app a colonna; barra in alto, schede in basso su telefono. Giacenza = una scheda per prodotto con le tank come "pastiglie" di HL. */
+:root{
+  --bg:#f3f2f0; --surface:#ffffff; --raised:#fbfaf9; --sunk:#ecebe8; --ink:#1c1a1b; --muted:#6e6a6c; --line:#e3e0dd;
+  --accent:#7a1f3d; --accent-soft:#f6e6ec; --on-accent:#ffffff;
+  --ok:#1f7a4d; --ok-soft:#e2f3ea; --warn:#a15c00; --warn-soft:#fcf0dc; --bad:#c0261c; --bad-soft:#fde6e3;
+  --f-abm:#5b3a29; --f-bianco:#d2b33f; --f-rosso:#b3263a; --f-condimenti:#7a5ca8; --f-crema-scura:#3a2620; --f-crema-bianca:#cbbd9f; --f-mela:#e08a2e; --f-rose:#e47c9c; --f-pulp:#e5532d; --f-altro:#8a8784;
+  --shadow:0 1px 2px rgb(30 20 25 / .05),0 4px 14px rgb(30 20 25 / .06);
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:16px; --r-s:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121012; --surface:#1c191b; --raised:#221e21; --sunk:#151315; --ink:#f1ecee; --muted:#a49ca0; --line:#332d31;
+  --accent:#e58fae; --accent-soft:#3a2029; --on-accent:#1a0e13;
+  --ok:#72d29d; --ok-soft:#163224; --warn:#f2b860; --warn-soft:#3a2a12; --bad:#f4877d; --bad-soft:#3e1a18;
+  --f-abm:#b9876a; --f-bianco:#e2c95e; --f-rosso:#e2687a; --f-condimenti:#ab92d6; --f-crema-scura:#8d6a5c; --f-crema-bianca:#ddd0b4; --f-mela:#f0a252; --f-rose:#f09ab5; --f-pulp:#f27b58; --f-altro:#a9a6a3;
+  --shadow:0 1px 2px rgb(0 0 0 / .4),0 4px 14px rgb(0 0 0 / .25);
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121012; --surface:#1c191b; --raised:#221e21; --sunk:#151315; --ink:#f1ecee; --muted:#a49ca0; --line:#332d31;
+  --accent:#e58fae; --accent-soft:#3a2029; --on-accent:#1a0e13;
+  --ok:#72d29d; --ok-soft:#163224; --warn:#f2b860; --warn-soft:#3a2a12; --bad:#f4877d; --bad-soft:#3e1a18;
+  --f-abm:#b9876a; --f-bianco:#e2c95e; --f-rosso:#e2687a; --f-condimenti:#ab92d6; --f-crema-scura:#8d6a5c; --f-crema-bianca:#ddd0b4; --f-mela:#f0a252; --f-rose:#f09ab5; --f-pulp:#f27b58; --f-altro:#a9a6a3;
+  --shadow:0 1px 2px rgb(0 0 0 / .4),0 4px 14px rgb(0 0 0 / .25);
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%;font-weight:500}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* barra in alto */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.brand h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+nav.tabs{display:flex;gap:2px;background:var(--sunk);padding:4px;border-radius:12px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);padding:7px 14px;border-radius:9px;font-weight:700;font-size:14px}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:var(--shadow)}
+nav.tabs svg{width:22px;height:22px}
+@media (max-width:899px){
+  header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+  .status span{display:none}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;border-radius:0;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
+  nav.tabs a{flex:1;font-size:11px;padding:6px 2px}
+  nav.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+  main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px){ nav.tabs svg{display:none} }
+
+main .wrap{padding-block:18px 40px;display:flex;flex-direction:column;gap:14px}
+.banner{padding:10px 14px;border-radius:var(--r-s);font-size:14px;font-weight:600}
+.banner.warn{background:var(--warn-soft);color:var(--warn)} .banner.bad{background:var(--bad-soft);color:var(--bad)} .banner.info{background:var(--accent-soft);color:var(--accent)}
+h2.vt{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
+
+/* riepilogo */
+.summary{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.kpi{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px;min-width:0;flex:1 1 140px}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:700;margin-left:4px}
+.kpi.alert{background:var(--warn-soft);color:var(--warn);cursor:pointer;border:0;text-align:left}
+.kpi.alert .k{color:inherit}
+
+/* barra strumenti */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;min-width:0;position:relative}
+.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;margin-inline:-2px;padding-inline:2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip img{height:16px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.ok{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* pittogrammi */
+.picts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pict{height:26px;min-width:26px;border-radius:7px;background:#fff;display:inline-grid;place-items:center;padding:2px;box-shadow:0 0 0 1px rgb(0 0 0 / .08)}
+.pict img{height:22px;width:auto;display:block}
+.pict svg{width:18px;height:18px}
+.pict.txt{font-size:10px;font-weight:800;padding:0 5px;color:#15803d}
+.picts.lg .pict{height:34px;min-width:34px} .picts.lg .pict img{height:30px} .picts.lg .pict svg{width:24px;height:24px}
+.aroma{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.02em}
+.aroma svg{width:13px;height:13px}
+.famdot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+
+/* giacenza */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.pcard{background:color-mix(in srgb,var(--fc,var(--surface)) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--fc,var(--line)) 30%,transparent);border-top:4px solid var(--fc,var(--line));border-radius:var(--r);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phead{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.pid{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pcode{display:flex;align-items:center;gap:8px;min-width:0}
+.pcode b{font-size:19px;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pname{font-size:13px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.ptags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ptot{text-align:right}
+.ptot .hl{font-size:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptot .hl small{font-size:13px;color:var(--muted);margin-left:2px}
+.ptot{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ntk{display:inline-flex;align-items:baseline;gap:5px;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.ntk b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.tanks{display:flex;flex-wrap:wrap;gap:6px}
+.tk{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 10px;min-width:72px;cursor:pointer;line-height:1.15}
+.tk .a.att{color:var(--muted);font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:0;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk:hover{border-color:var(--ink)}
+.tk .q{font-family:var(--mono);font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.cst{height:20px;width:auto;background:#fff;border-radius:4px;padding:1px;box-shadow:0 0 0 1px rgb(0 0 0 / .1)}
+.tk .a{font-size:10px;font-weight:800;color:var(--ok);letter-spacing:.03em}
+.tk.miss{border-color:var(--warn);background:var(--warn-soft)}
+.tk.miss .a{color:var(--warn)}
+.tk.chk{box-shadow:inset 0 -3px 0 var(--ok)}
+.glist{display:flex;flex-direction:column;gap:22px}
+.group{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ghead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px}
+.gid{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 220px}
+.gid .pcode b{font-size:19px;font-weight:800}
+.gid .pname{margin-left:4px}
+.gtot{display:flex;align-items:center;gap:10px}
+.gtot .hl{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gtot .hl small{font-size:13px;color:var(--muted)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;min-width:0;
+  background:color-mix(in srgb,var(--fc,var(--surface)) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--fc,var(--line)) 35%,transparent);border-left:5px solid var(--fc,var(--line));box-shadow:var(--shadow)}
+.tcard:hover{border-color:var(--fc)}
+.tcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:22px}
+.tcode{font-size:12px;font-weight:800;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thl{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1;color:var(--ink)}
+.thl small{font-family:var(--font);font-size:13px;color:var(--muted);font-weight:700}
+.tatt{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tatt.miss{font-family:var(--font);font-weight:800;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 6px;align-self:flex-start}
+.tcard.miss{border-top-color:var(--warn);border-right-color:var(--warn);border-bottom-color:var(--warn)}
+.tfoot{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);font-weight:700}
+.tok{color:var(--ok)}
+.rtable{display:flex;flex-direction:column;gap:4px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,.8fr) 36px 54px 36px 36px 36px;gap:4px;align-items:center;background:color-mix(in srgb,var(--fc,var(--surface)) 10%,var(--surface));border-radius:10px;padding:4px 5px 4px 8px;border-left:4px solid var(--fc,var(--line));box-shadow:var(--shadow);min-height:46px}
+.rth{background:none;box-shadow:none;border-left-color:transparent;min-height:0;padding-block:0;font-size:11px;color:var(--muted);font-weight:700}
+.rc{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra{font-family:var(--mono);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra.miss{font-family:var(--font);color:var(--warn);font-weight:800;font-size:10px;letter-spacing:-.01em;background:var(--warn-soft);border-radius:5px;padding:2px 3px;justify-self:start;max-width:100%;overflow:visible}
+.rd{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rrow input{width:100%;min-width:0;height:36px;text-align:right;font-family:var(--mono);font-size:16px;font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--raised);padding:0 6px}
+.rrow input.changed{border-color:var(--warn);background:var(--warn-soft)}
+.rrow.done{background:var(--ok-soft);border-left-color:var(--ok)}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.ib svg{width:18px;height:18px}
+.ib.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ib.del{color:var(--bad)}
+.ib.del.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.ib[disabled]{opacity:.4;cursor:not-allowed}
+@media (max-width:380px){ .rrow{grid-template-columns:minmax(0,1fr) 48px 34px 50px 34px 34px 34px;gap:4px;padding-right:4px} .ib{width:34px;height:34px} .rc{font-size:13px} }
+.vtog{display:inline-flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px}
+.vtog button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);min-height:30px}
+.vtog button svg{width:17px;height:17px}
+.vtog button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.vtog button:focus-visible{outline:2px solid var(--accent)}
+table.rtab{font-size:14px}
+table.rtab td{white-space:nowrap}
+table.rtab td.art{border-left:4px solid var(--fc,var(--line));background:color-mix(in srgb,var(--fc,var(--surface)) 10%,var(--surface))}
+table.rtab td.hl{font-weight:700;font-size:15px}
+table.rtab .artin{display:flex;align-items:center;gap:8px}
+table.rtab .artin .picts{flex-wrap:nowrap;gap:3px}
+table.rtab .artin .pict{height:22px;min-width:22px;border-radius:5px}
+table.rtab .artin .pict img{height:18px}
+table.rtab .artin .pict svg{width:15px;height:15px}
+table.rtab .artin .pict.txt{font-size:9px}
+table.rtab tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--sunk) 50%,transparent)}
+table.rtab tbody tr:nth-child(even) td.art{background:color-mix(in srgb,var(--fc,var(--surface)) 14%,var(--surface))}
+table.rtab tfoot td{font-weight:700;background:var(--raised);border-top:2px solid var(--line)}
+table.rtab .cst{height:18px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow)}
+.empty h3{color:var(--ink);font-size:20px;font-weight:800;margin:0 0 6px}
+details.legend{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
+details.legend summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.leggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin-top:12px;font-size:13px}
+.leggrid div{display:flex;align-items:center;gap:8px}
+
+/* rilevamento */
+.progress{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.progress .top2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.progress .big{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.bar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .3s}
+.rlist{display:flex;flex-direction:column;gap:10px}.rhdr{display:flex;align-items:center;gap:10px;padding:10px 2px 0;flex-wrap:wrap}
+.rhdr b{font-size:18px;font-weight:800}
+.rhdr .pname{flex:1 1 140px}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
+.card.done{box-shadow:inset 0 0 0 2px var(--ok);background:var(--ok-soft)}
+.card .info{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap;font-weight:600}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:6px}
+.stepper button{border:0;background:var(--sunk);border-radius:12px;font-size:22px;font-weight:700;min-height:54px;cursor:pointer}
+.stepper input{text-align:center;font-family:var(--mono);font-size:26px;font-weight:600;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0;width:100%}
+.stepper input.changed{border-color:var(--warn);background:var(--warn-soft)}
+.card .acts{display:grid;grid-template-columns:1fr auto;gap:8px}
+.card .acts .btn{min-height:50px}
+
+/* moduli */
+.form{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:780px}
+.form .full{grid-column:1/-1}
+@media (max-width:560px){ .form{grid-template-columns:minmax(0,1fr);padding:14px} }
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
+.field label,.lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.req::after{content:" *";color:var(--bad)}
+.field input,.field textarea,.field select{padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--raised);width:100%;min-width:0;font-weight:600}
+.field input.big{font-size:20px;font-family:var(--mono)}
+.field input.missing{border-color:var(--warn);background:var(--warn-soft)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px}
+.seg label{padding:8px 14px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent)}
+.sugg{position:absolute;top:100%;left:0;right:0;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .18);margin-top:4px;max-height:340px;overflow:auto}
+.sugg button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.sugg button:first-child{border-top:0}
+.sugg button:hover,.sugg button:focus{background:var(--sunk)}
+.sugg b{font-family:var(--mono);font-weight:600}
+.sugg span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.pbox{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.pbox .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pbox .row1 b{font-size:15px}
+.pbox dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0}
+.pbox dt{color:var(--muted)} .pbox dd{margin:0;overflow-wrap:anywhere}
+.callout{border-radius:10px;padding:8px 10px;font-weight:700}
+.callout.igp{background:var(--warn-soft);color:var(--warn)}
+.callout.istr{background:var(--accent-soft);color:var(--accent)}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.seal{display:grid;grid-template-columns:1fr auto;gap:4px}
+.hint{font-size:12px;color:var(--muted);font-weight:600}
+.hint.warn{color:var(--warn)}
+.checklist{list-style:none;margin:0;padding:12px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.checklist li{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.checklist li::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.checklist li.ok{color:var(--ok)}
+.checklist li.ok::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--ok)}
+.checklist li.w{color:var(--warn)}
+.checklist li.w::before{border-color:var(--warn)}
+.formacts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* storico / prodotti */
+.panel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.panel h3{font-size:16px;font-weight:800;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.panel .body{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:899px){ .two{grid-template-columns:minmax(0,1fr)} }
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:700;background:var(--raised);position:sticky;top:0}
+td.r,th.r{text-align:right}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
+.mov{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.mov:first-child{border-top:0}
+.mov .when{color:var(--muted);font-family:var(--mono);font-size:12px}
+.who{color:var(--muted)}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.tagpick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer;font-size:13px;font-weight:700}
+.tagpick input{width:16px;height:16px;accent-color:var(--accent)}
+
+/* scheda */
+.overlay{position:fixed;inset:0;z-index:20;background:rgb(10 5 8 / .5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){ .overlay{align-items:center} }
+.sheet{background:var(--surface);width:100%;max-width:660px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){ .sheet{border-radius:20px} }
+.shead{display:flex;align-items:flex-start;gap:12px}
+.shead .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.shead .t b{font-size:20px;font-weight:800}
+.sheet .form{box-shadow:none;padding:0;max-width:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.fact{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.fact .k{font-size:11px;color:var(--muted);font-weight:700}
+.fact .v{font-weight:700;overflow-wrap:anywhere}
+.fact.miss{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.confirm{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.confirm span{flex:1;min-width:160px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:11px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px rgb(0 0 0 / .25);max-width:calc(100vw - 32px);font-weight:700}
+@media (min-width:900px){ .toast{bottom:24px} }
+.toast button{background:none;border:0;color:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
+/* ===== chiudi rilevamento ===== */
+.closelist{display:flex;flex-direction:column;gap:6px}
+.closerow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"cb code name hl" "cb code date date";gap:2px 12px;align-items:center;padding:10px 12px;border-radius:12px;border-left:5px solid var(--fc,var(--line));background:color-mix(in srgb,var(--fc,var(--surface)) 10%,var(--surface));cursor:pointer}
+.closerow input{grid-area:cb;width:22px;height:22px;accent-color:var(--bad)}
+.closerow b{grid-area:code;font-size:17px}
+.closerow .cn{grid-area:name;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}
+.closerow .ch{grid-area:hl;font-weight:700;white-space:nowrap}
+.closerow .cd{grid-area:date}
+.closerow:has(input:not(:checked)){opacity:.55}
+
+/* ===== filtri movimenti ===== */
+.movf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;position:sticky;top:-18px;z-index:1;background:var(--surface);padding:8px 0}
+.movf button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 4px;border-radius:14px;border:2px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));font-weight:800;font-size:15px;text-align:center}
+.movf button b{font-family:var(--mono);font-size:22px;line-height:1.1}
+.movf button[aria-pressed="true"]{background:var(--c);color:var(--surface)}
+.movf button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.movf [data-k="all"]{--c:var(--ink)} .movf [data-k="carico"]{--c:var(--ok)} .movf [data-k="svuotato"]{--c:var(--bad)} .movf [data-k="rettifica"]{--c:var(--warn)} .movf [data-k="conferma"]{--c:var(--accent)}
+@media (max-width:420px){ .movf{gap:4px} .movf button{font-size:11.5px;min-height:56px;padding:6px 2px;border-radius:11px} .movf button b{font-size:17px} }
+
+/* ===== tutto schermo ===== */
+.center{width:100%;max-width:900px;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
+.center .form{max-width:none}
+.wrap{max-width:none}
+@media (min-width:900px){ .wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))} }
+
+/* ===== colori testo sopra il colore famiglia ===== */
+:root{--on-f-abm:#fff;--on-f-bianco:#2a2208;--on-f-rosso:#fff;--on-f-condimenti:#fff;--on-f-crema-scura:#fff;--on-f-crema-bianca:#2a2208;--on-f-mela:#2a1400;--on-f-rose:#2a0e18;--on-f-pulp:#2a0c04;--on-f-altro:#1c1a1b}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--on-f-abm:#1a1418;--on-f-bianco:#1a1418;--on-f-rosso:#1a1418;--on-f-condimenti:#1a1418;--on-f-crema-scura:#1a1418;--on-f-crema-bianca:#1a1418;--on-f-mela:#1a1418;--on-f-rose:#1a1418;--on-f-pulp:#1a1418;--on-f-altro:#1a1418}}
+:root[data-theme="dark"]{--on-f-abm:#1a1418;--on-f-bianco:#1a1418;--on-f-rosso:#1a1418;--on-f-condimenti:#1a1418;--on-f-crema-scura:#1a1418;--on-f-crema-bianca:#1a1418;--on-f-mela:#1a1418;--on-f-rose:#1a1418;--on-f-pulp:#1a1418;--on-f-altro:#1a1418}
+
+/* ===== selettore tema ===== */
+.themebtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--accent);flex:none;padding:0}
+.themebtn svg{width:20px;height:20px}
+.themepop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:max(16px,env(safe-area-inset-right,0px));z-index:25;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgb(0 0 0 / .22);padding:14px;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px))}
+.themepop .lbl{font-size:13px}
+.themepop .vtog{display:flex}
+.themepop .vtog button{flex:1;justify-content:center}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700;font-size:14px;min-height:40px}
+.sw i{width:18px;height:18px;border-radius:50%;background:var(--sw);flex:none}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* ===== giacenza a schede: sobria e ordinata ===== */
+.glist{gap:0}
+.group{padding:16px 0;border-top:1px solid var(--line)}
+.group:first-child{border-top:0;padding-top:4px}
+.ghead{padding:0 2px;align-items:center}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--fc,var(--line));border-radius:12px;gap:4px;transition:border-color .15s}
+.tcard:hover{border-color:var(--fc,var(--ink))}
+.tcard.miss{border-color:var(--warn);border-left-color:var(--fc,var(--line));background:color-mix(in srgb,var(--warn-soft) 60%,var(--surface))}
+.tok{color:var(--ok)}
+
+/* ===== giacenza a righe: più colore ===== */
+table.rtab thead th{background:var(--accent);color:var(--on-accent);font-size:12px;letter-spacing:.02em}
+table.rtab tbody tr:nth-child(n) td{background:color-mix(in srgb,var(--fc,var(--surface)) 20%,var(--surface));border-bottom:1px solid var(--surface)}
+table.rtab tbody tr:nth-child(n):hover td{background:color-mix(in srgb,var(--fc,var(--surface)) 30%,var(--surface))}
+table.rtab tbody tr:nth-child(n) td.art,table.rtab tbody tr:nth-child(n):hover td.art{background:var(--fc,var(--sunk));color:var(--fo,var(--ink));border-left:0}
+table.rtab td.hl{font-size:16px;font-weight:800}
+table.rtab tfoot td{background:var(--accent-soft);color:var(--accent);border-top:2px solid var(--accent)}
+
+/* ===== da rilevare: un po' più grande ===== */
+.rtable{gap:6px}
+.rrow{grid-template-columns:minmax(0,1fr) minmax(64px,.8fr) 64px 50px 88px 46px 46px 46px;gap:6px;min-height:58px;padding:6px 6px 6px 12px;border-left-width:6px;background:color-mix(in srgb,var(--fc,var(--surface)) 14%,var(--surface))}
+.cst,table.rtab .cst{background:none;padding:0;border-radius:0;box-shadow:none}
+.pict.nobox{background:none;box-shadow:none;padding:0}
+.rrow .rcst{height:40px;width:auto;max-width:100%;object-fit:contain;justify-self:center}
+table.rtab .cst{height:42px}
+.tcard .cst{height:36px}
+.rrow.rth{background:none;box-shadow:none;min-height:0;padding-block:0;font-size:12px}
+.rc{font-size:17px}
+.ra{font-size:14px}
+.ra.miss{font-size:12px}
+.rd{font-size:13px}
+.rrow input{height:46px;font-size:20px}
+.ib{width:46px;height:46px;border-radius:11px}
+.ib svg{width:22px;height:22px}
+.progress .big{font-size:32px}
+.bar{height:12px}
+@media (max-width:560px){
+  .rtable{margin-inline:-8px}
+  .rrow.rth,.rd,.rdh{display:none}
+  .rrow{grid-template-columns:max-content minmax(0,1fr) auto auto 42px 42px 42px;gap:5px;padding:6px 6px 6px 10px;min-height:56px}
+  .rc{font-size:17px;overflow:visible}
+  .ra{font-size:12px}
+  .ra.miss{font-size:11px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .rrow .rcst{height:30px}
+  .rrow input{width:calc(4ch + 14px);height:46px;font-size:19px;padding:0 6px}
+  .ib{width:42px;height:46px} .ib svg{width:20px;height:20px}
+}
+@media (max-width:380px){ .rrow{grid-template-columns:max-content minmax(0,1fr) auto auto 38px 38px 38px;gap:4px} .rc{font-size:16px} .rrow input{font-size:17px} .ib{width:38px} .rrow .rcst{height:26px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8c0-3 2.7-5 6-5s6 2 6 5v9H6z"/><path d="M6 12h12"/><path d="M8 17v4M16 17v4"/><path d="M11 15h2"/></svg></div><h1>Registro Tank</h1></div>
+    <span class="status" id="status"><i class="dot"></i><span>Collegamento…</span></span>
+    <button class="themebtn" id="themebtn" type="button" title="Tema" aria-label="Scegli il tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/></svg></button>
+    <nav class="tabs" id="tabs">
+      <a href="#giacenza" data-v="giacenza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Giacenza</a>
+      <a href="#rileva" data-v="rileva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Da rilevare</a>
+      <a href="#nuovo" data-v="nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nuova tank</a>
+      <a href="#storico" data-v="storico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Storico</a>
+      <a href="#prodotti" data-v="prodotti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/></svg>Prodotti</a>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap" id="main"></div></main>
+
+<script src="../shared/vendor/firebase-app-compat.js"></script><script src="../shared/vendor/firebase-auth-compat.js"></script><script src="../shared/vendor/firebase-firestore-compat.js"></script><script src="../shared/fb.js"></script>
+<script src="../shared/db.js"></script>
+<script>
+"use strict";
+/* ---------- utilità ---------- */
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else if (k === "checked") e.checked = !!v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat(9)){ if (k == null || k === false) continue; e.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return e;
+}
+function svg(inner, attrs){ const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke",(attrs&&attrs.stroke)||"currentColor"); s.setAttribute("stroke-width","2"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.innerHTML=inner; return s; }
+const ICON_SEARCH = () => svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
+const ICON_DROP = () => svg('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/>');
+const pad = n => String(n).padStart(2,"0");
+function today(){ const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function localDay(iso){ if(!iso) return ""; const d=new Date(iso); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function fmtD(ymd){ if(!ymd) return "—"; const [y,m,d]=ymd.split("-"); return d+"/"+m+"/"+y.slice(2); }
+function fmtDT(iso){ const d=new Date(iso); return pad(d.getDate())+"/"+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function fmtHL(n){ return (Number(n)||0).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:2}); }
+function hlIn(n){ return fmtHL(n).replace(/\./g,""); }
+function parseNum(s){ if (typeof s === "number") return s; const v=parseFloat(String(s||"").trim().replace(",", ".")); return isFinite(v) ? v : NaN; }
+const norm = s => String(s||"").trim().replace(/\s+/g," ").toUpperCase();
+const canon = s => norm(s).replace(/^ACT(?=\d)/,"");           /* codice interno: 03, 112, 14T… */
+const cd = s => { const c=canon(s); return /^\d/.test(c) ? "ACT"+c : c; };  /* codice mostrato: ACT03 */
+const natCmp = (a,b) => String(a).localeCompare(String(b), "it", {numeric:true, sensitivity:"base"});
+function keyOf(code){ return encodeURIComponent(canon(code)).replace(/[!'()*]/g, c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%/g,"~"); }
+
+/* ---------- pittogrammi e famiglie ---------- */
+const PICT = {
+  IGP:{img:"picto/igp.png", name:"IGP · attestato obbligatorio"},
+  BIO:{img:"picto/bio.png", name:"Biologico (UE)"},
+  JAS:{img:"picto/jas.png", name:"JAS (biologico Giappone)"},
+  HALAL:{img:"picto/halal.png", name:"Halal"},
+  KOSHER:{icon:'<path d="M12 3 20 17H4Z"/><path d="M12 21 4 7h16Z"/>', color:"#2563eb", name:"Kosher"},
+  DOP:{icon:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>', color:"#9333ea", name:"DOP"},
+  CF:{icon:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/><path d="M4 4l16 16"/>', color:"#92400e", name:"Caramel free"},
+  LS:{icon:'<path d="M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-11V2"/><path d="M8 2h8"/>', color:"#64748b", name:"Basso contenuto di solfiti"},
+  NOP:{txt:"NOP", name:"NOP (biologico USA)"},
+  CST:{img:"picto/cst.png", name:"CST"},
+  "NO CST":{img:"picto/nocst.png", name:"NO CST"},
+};
+const TAG_ORDER = ["IGP","DOP","BIO","NOP","JAS","HALAL","KOSHER","CF","LS"];
+function pict(tag){
+  const p = PICT[tag]; if (!p) return null;
+  const box = el("span",{class:"pict"+(p.txt?" txt":"")+(tag==="CST"||tag==="NO CST"?" nobox":""), title:p.name, role:"img", "aria-label":p.name});
+  if (p.img) box.append(el("img",{src:p.img, alt:""}));
+  else if (p.icon) box.append(svg(p.icon,{stroke:p.color}));
+  else box.textContent = p.txt;
+  return box;
+}
+function picts(tags, cst, lg){ const t = TAG_ORDER.filter(x => tags.includes(x)); if (cst) t.push(cst); if (!t.length) return null; return el("span",{class:"picts"+(lg?" lg":"")}, t.map(pict)); }
+const FAMS = [["ABM","abm","ABM"],["BIANCO","bianco","Bianco"],["ROSSO","rosso","Rosso"],["ROSE'","rose","Rosé"],["CREMA SCURA","crema-scura","Crema scura"],["CREMA BIANCA","crema-bianca","Crema bianca"],["MELA","mela","Mela"],["CONDIMENTI","condimenti","Condimenti"],["PULP","pulp","Pulp"],["ALTRO","altro","Altro"]];
+const famInfo = f => { const x = FAMS.find(a => a[0] === norm(f)) || FAMS[FAMS.length-1]; return {key:x[0], css:"var(--f-"+x[1]+")", on:"var(--on-f-"+x[1]+")", name:x[2]}; };
+const famStyle = f => { const i = famInfo(f); return "--fc:"+i.css+";--fo:"+i.on; };
+const famDot = f => el("i",{class:"famdot", style:"background:"+famInfo(f).css, title:famInfo(f).name});
+const aromaChip = a => a ? el("span",{class:"aroma"}, ICON_DROP(), a) : null;
+
+/* ---------- stato ---------- */
+const S = {
+  db:null, user:null, me:null, canWrite:null, downloads:null,
+  tanks:new Map(), prodBase:new Map(), prodOver:new Map(),
+  loaded:false, timedOut:false, offline:false, dbMissing:false,
+  view:"giacenza", q:"", fam:"", tagF:"", rq:"", rTodo:true, prodQ:"", storDate:today(),
+  gView: (()=>{ try { return localStorage.getItem("gView") || "schede"; } catch(e){ return "schede"; } })(),
+  drafts:{}, pending:new Set(), dirty:false,
+};
+const views = {};
+
+/* ---------- anagrafica ---------- */
+function prodRaw(code){ const k=canon(code); return S.prodOver.get(k) || S.prodBase.get(k) || null; }
+function info(code){
+  const p = prodRaw(code); if (!p) return null;
+  return { c:p.c, t:p.t||"", d:p.d||"", a:p.a||"", n:p.n||"", s:p.s||"", i:p.i||"", e:p.e||"", tg:(p.tg||"").split(",").filter(Boolean), f:p.f||"ALTRO", ar:p.ar||"" };
+}
+function cstOf(t){ if (t.cst === true) return "CST"; if (!t.cst) return /\bNO ?CST\b/.test(norm(t.note)) ? "NO CST" : ""; return norm(t.cst) === "NO CST" ? "NO CST" : "CST"; }
+function eff(t){
+  const p = info(t.articolo);
+  const tg = p ? p.tg.slice() : [];
+  if (t.bio && !tg.includes("BIO")) tg.push("BIO");
+  return { known:!!p, name: t.tipologia || (p && (p.t || p.e)) || "", desc: p ? p.e : "", dens: t.densita || (p && p.d) || "", acid: t.acidita || (p && p.a) || "",
+    tg, igp: tg.includes("IGP"), fam: p ? p.f : "ALTRO", aroma: p ? p.ar : "", pnote: p ? p.n : "", istr: p ? p.i : "", cst: cstOf(t) };
+}
+const missAtt = t => eff(t).igp && !String(t.attestato||"").trim();
+
+/* ---------- tank ---------- */
+function active(){ return [...S.tanks.entries()].filter(([,t]) => t.stato !== "svuotato").map(([id,t]) => ({id, ...t})); }
+function checkedToday(t){ return t.ultimoControllo && localDay(t.ultimoControllo.at) === today(); }
+function sealCounts(list){ const m=new Map(); for (const t of list) for (const s of (t.sigilli||[])) { const k=norm(s); if(k) m.set(k,(m.get(k)||0)+1); } return m; }
+function sortTanks(list){ return list.sort((a,b)=> natCmp(canon(a.articolo),canon(b.articolo)) || String(a.dataCarico||"").localeCompare(String(b.dataCarico||""))); }
+function groupBy(list){ const g=new Map(); for (const t of list){ const k=canon(t.articolo); if(!g.has(k)) g.set(k,[]); g.get(k).push(t); } return [...g.entries()].sort((a,b)=>natCmp(a[0],b[0])); }
+function matchQ(t,q){
+  if (!q) return true; const e=eff(t);
+  const hay = norm([cd(t.articolo), canon(t.articolo), e.name, e.desc, t.attestato].join(" "));
+  return norm(q).split(" ").every(w => hay.includes(w));
+}
+function hlAt(t, D){
+  const st=(t.storia||[]).filter(e => e.hl != null && e.tipo !== "svuotato");
+  let v=null; for (const e of st) if (localDay(e.t) <= D) v=e.hl;
+  if (v != null) return v;
+  const first = st.find(e => e.da != null);
+  return first ? first.da : t.hl;
+}
+function activeAt(D){
+  return [...S.tanks.entries()].map(([id,t])=>({id,...t}))
+    .filter(t => (t.dataCarico || "0000-00-00") <= D && (t.stato !== "svuotato" || (t.dataSvuotamento && t.dataSvuotamento > D)));
+}
+
+/* ---------- regole per una nuova tank ---------- */
+/* quick = aggiunta dal rilevamento: sigilli e attestato diventano facoltativi (restano segnalati) */
+function checks(d, quick){
+  const p = info(d.articolo); const igp = p ? p.tg.includes("IGP") : false;
+  const c = [
+    [!!canon(d.articolo), "Articolo"],
+    [!isNaN(d.hl) && d.hl > 0 && d.hl <= 1000, "Quantità in HL"],
+    [(d.sigilli||[]).length > 0, quick ? "Sigilli (facoltativi qui, da aggiungere dopo)" : "Sigilli (almeno uno)", quick],
+  ];
+  if (igp) c.push([!!String(d.attestato||"").trim(), quick ? "Attestato CSQA (facoltativo qui, resterà \"manca attestato\")" : "Attestato CSQA (prodotto ABM IGP)", quick]);
+  return {list:c, ok:c.every(x=>x[0] || x[2]), igp};
+}
+
+/* ---------- scritture ---------- */
+let toastTimer=null;
+function toast(msg, undo){
+  document.querySelectorAll(".toast").forEach(x=>x.remove());
+  const t = el("div",{class:"toast",role:"status"}, el("span",{text:msg}), undo ? el("button",{text:"Annulla", onclick:()=>{ t.remove(); undo(); }}) : null);
+  document.body.append(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.remove(), undo?6000:3200);
+}
+function canWrite(){ return S.db && S.canWrite !== false; }
+async function writeTank(id, patch, ev){
+  if (!canWrite()) { toast("Non hai i permessi per modificare il registro."); return false; }
+  if (S.pending.has(id)) return false;
+  const cur = S.tanks.get(id) || {};
+  const storia = (cur.storia || []).slice(-59);
+  const now = new Date().toISOString();
+  if (ev) storia.push({...ev, t:now, by:S.me});
+  S.pending.add(id);
+  try { await S.db.collection("tanks").doc(id).update({...patch, storia, aggiornato:{at:now, by:S.me}}); return true; }
+  catch(e){ handleWriteErr(e); return false; }
+  finally { S.pending.delete(id); }
+}
+async function createTank(data, rilevata){
+  if (!canWrite()) { toast("Non hai i permessi per modificare il registro."); return null; }
+  const now = new Date().toISOString();
+  const ref = S.db.collection("tanks").doc();
+  try { await ref.set({...data, stato:"attivo", creato:{at:now, by:S.me}, aggiornato:{at:now, by:S.me}, storia:[{tipo:"carico", hl:data.hl, t:now, by:S.me}], ...(rilevata ? {ultimoControllo:{at:now, by:S.me, hl:data.hl}} : {})}); return ref.id; }
+  catch(e){ handleWriteErr(e); return null; }
+}
+function handleWriteErr(e){
+  const c = e && e.code;
+  if (c === "invalid_argument") { S.canWrite = false; toast("Salvataggio rifiutato: il tuo accesso è in sola lettura."); render(); }
+  else if (c === "quota_exceeded") toast("Archivio pieno: elimina tank svuotate vecchie per fare spazio.");
+  else toast("Non salvato: controlla la connessione e riprova.");
+}
+
+/* ---------- avvio ---------- */
+function setStatus(){
+  const s = document.getElementById("status"); s.textContent="";
+  let cls="", txt="";
+  if (S.dbMissing){ cls="bad"; txt="Non collegato"; }
+  else if (!S.loaded && !S.timedOut){ cls="warn"; txt="Collegamento…"; }
+  else if (S.timedOut || S.offline){ cls="warn"; txt="Dati forse non aggiornati"; }
+  else { cls="ok"; txt="In linea"; }
+  s.title = txt; s.append(el("i",{class:"dot "+cls}), el("span",{text:txt}));
+}
+async function boot(){
+  try {
+    const arr = await gcJSON('tank-prodotti');
+    for (const a of arr) S.prodBase.set(canon(a[0]), {c:a[0],t:a[1],d:a[2],a:a[3],n:a[4],s:a[5],i:a[6],e:a[7],tg:a[8],f:a[9],ar:a[10]});
+  } catch(e){ console.warn("anagrafica non caricata", e); }
+  render();
+  const c = window.claude;
+  const db = await nsDb("t_");
+  const user = c && c.use ? await c.use("user") : null;
+  S.downloads = c && c.use ? await c.use("downloads") : null;
+  if (!db){ S.dbMissing = true; setStatus(); render(); return; }
+  S.db = db; S.user = user;
+  if (user){ try { S.me = await user.id(); S.canWrite = await user.can("data.write"); } catch(e){} }
+  const timer = setTimeout(()=>{ if(!S.loaded){ S.timedOut = true; setStatus(); render(); } }, 10000);
+  db.collection("tanks").onSnapshot(snap => {
+    S.tanks = new Map(snap.docs.map(d => [d.id, d.data()]));
+    S.offline = snap.metadata.fromCache;
+    if (!snap.metadata.fromCache){ S.loaded = true; S.timedOut = false; clearTimeout(timer); }
+    else if (snap.size) S.loaded = true;
+    setStatus(); softRender();
+  }, () => { clearTimeout(timer); S.loaded = true; S.offline = true; setStatus(); render(); });
+  db.collection("prodotti").onSnapshot(snap => {
+    S.prodOver = new Map(snap.docs.map(d => { const x=d.data(); return [canon(x.c), x]; }));
+    softRender();
+  }, ()=>{});
+}
+const typing = () => { const a=document.activeElement; return a && a.closest && a.closest("#main") && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "search"; };
+function softRender(){ if (typing() || document.querySelector(".overlay")) { S.dirty = true; return; } update(); }
+document.addEventListener("focusout", () => setTimeout(()=>{ if (S.dirty && !document.querySelector(".overlay") && !typing()) update(); }, 60));
+
+/* ---------- navigazione ---------- */
+const VIEWS = ["giacenza","rileva","nuovo","storico","prodotti"];
+function route(){ let h=location.hash.slice(1); if (h==="giro") h="rileva"; S.quick = h==="rapida"; if (S.quick) h="nuovo"; S.view = VIEWS.includes(h) ? h : "giacenza"; render(); }
+window.addEventListener("hashchange", route);
+let mounted=null;
+function render(){
+  document.querySelectorAll("#tabs a").forEach(a => { if (a.dataset.v===S.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  const main = document.getElementById("main"); main.textContent = "";
+  mounted = views[S.view]; mounted.mount(main); update();
+}
+function update(){ S.dirty=false; if (mounted && mounted.update) mounted.update(); }
+function banners(){
+  const out=[];
+  if (S.dbMissing) out.push(el("div",{class:"banner bad"}, "Archivio non raggiungibile: controlla la connessione e di aver fatto l'accesso."));
+  else if (S.timedOut) out.push(el("div",{class:"banner warn"}, "Non riesco a raggiungere i dati. Controlla la connessione: quello che vedi potrebbe non essere aggiornato."));
+  if (S.canWrite === false) out.push(el("div",{class:"banner info"}, "Accesso in sola lettura: puoi consultare il registro ma non modificarlo."));
+  return out;
+}
+function loadingOrEmpty(){
+  if (S.dbMissing) return null;
+  if (!S.loaded) return el("div",{class:"empty"}, el("h3",{text:"Carico le tank…"}), "Un attimo, sto leggendo il registro.");
+  return el("div",{class:"empty"}, el("h3",{text:"Nessuna tank a registro"}), "Aggiungi la prima da ", el("a",{href:"#nuovo",text:"Nuova tank"}), ".");
+}
+const kpi = (k, v, u, extra) => el(extra && extra.onclick ? "button" : "div", {class:"kpi"+(extra && extra.alert ? " alert" : ""), onclick: extra && extra.onclick, type: extra && extra.onclick ? "button" : null}, el("div",{class:"k",text:k}), el("div",{class:"v"}, v, u ? el("small",{text:u}) : null));
+
+/* ---------- GIACENZA ---------- */
+views.giacenza = {
+  mount(main){
+    this.ban = el("div",{style:"display:contents"});
+    this.sum = el("div",{class:"summary"});
+    const search = el("div",{class:"search"}, ICON_SEARCH(), el("input",{id:"g-q", type:"search", placeholder:"Cerca prodotto o attestato…", value:S.q, oninput:e=>{ S.q=e.target.value; this.update(); }, "aria-label":"Cerca"}));
+    this.chips = el("div",{class:"chips"});
+    this.list = el("div");
+    const legend = el("details",{class:"legend"}, el("summary",{text:"Legenda pittogrammi e colori"}),
+      el("div",{class:"leggrid"}, Object.keys(PICT).map(k => el("div",{}, pict(k), PICT[k].name)), FAMS.map(f => el("div",{}, famDot(f[0]), f[2]))));
+    const setView = v => { S.gView = v; try { localStorage.setItem("gView", v); } catch(e){} bS.setAttribute("aria-pressed", String(v!=="righe")); bR.setAttribute("aria-pressed", String(v==="righe")); this.update(); };
+    const bS = el("button",{type:"button", "aria-pressed":String(S.gView!=="righe"), onclick:()=>setView("schede")}, svg('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'), "Schede");
+    const bR = el("button",{type:"button", "aria-pressed":String(S.gView==="righe"), onclick:()=>setView("righe")}, svg('<path d="M4 6h16M4 12h16M4 18h16"/>'), "Righe");
+    const vtog = el("div",{class:"vtog", role:"group", "aria-label":"Come mostrare le tank"}, bS, bR);
+    main.append(this.ban, this.sum, el("div",{class:"toolbar"}, search, vtog, el("button",{class:"btn", type:"button", onclick:()=>openMovs()}, "Movimenti"), el("button",{class:"btn", type:"button", onclick:()=>exportExcel(active(), today())}, "Esporta Excel")), this.chips, this.list, legend);
+  },
+  rows(list){
+    const tot = list.reduce((s,t)=>s+(Number(t.hl)||0),0);
+    return el("div",{class:"panel"}, el("div",{class:"tablewrap"}, el("table",{class:"rtab"},
+      el("thead",{}, el("tr",{}, ["Carico","Articolo","Tipologia","HL","Attestato","CST","Aroma","Sigilli","Note"].map((h,i) => el("th",{class:i===3?"r":null, text:h})))),
+      el("tbody",{}, list.map(t => { const e = eff(t); const m = missAtt(t); const c = cstOf(t);
+        return el("tr",{class:"click", style:famStyle(e.fam), onclick:()=>openTank(t.id)},
+          el("td",{class:"num",text:fmtD(t.dataCarico)}),
+          el("td",{class:"art"}, el("span",{class:"artin"}, el("b",{text:cd(t.articolo)}), picts(e.tg))),
+          el("td",{text:e.name}),
+          el("td",{class:"r num hl",text:fmtHL(t.hl)}),
+          el("td",{class:"mono"}, m ? el("span",{class:"ra miss",text:"MANCA"}) : (t.attestato || "")),
+          el("td",{}, c ? el("img",{class:"cst", src:PICT[c].img, alt:c, title:c}) : ""),
+          el("td",{}, aromaChip(e.aroma)),
+          el("td",{class:"mono",text:(t.sigilli||[]).join(" · ")}),
+          el("td",{text:t.note||""})); })),
+      el("tfoot",{}, el("tr",{}, el("td",{}), el("td",{}, el("b",{text:"TOTALE"})), el("td",{text:list.length+" tank"}), el("td",{class:"r num hl",text:fmtHL(tot)}), el("td",{colspan:5}))))));
+  },
+  update(){
+    this.ban.textContent=""; this.ban.append(...banners());
+    const all = active();
+    const tot = all.reduce((s,t)=>s+(Number(t.hl)||0),0);
+    const miss = all.filter(missAtt).length;
+    this.sum.textContent="";
+    this.sum.append(kpi("Tank disponibili", all.length), kpi("Totale", fmtHL(tot), "HL"), kpi("Prodotti", new Set(all.map(t=>canon(t.articolo))).size));
+    if (miss) this.sum.append(kpi("IGP senza attestato", miss, "tank", {alert:true, onclick:()=>{ S.tagF = S.tagF==="MISS" ? "" : "MISS"; this.update(); }}));
+    /* filtri */
+    const fams = new Map(); for (const t of all){ const f=famInfo(eff(t).fam).key; fams.set(f,(fams.get(f)||0)+1); }
+    const tagsUsed = new Set(); for (const t of all) eff(t).tg.forEach(x=>tagsUsed.add(x));
+    this.chips.textContent="";
+    const chip = (label, pressed, onclick, lead) => el("button",{class:"chip", type:"button", "aria-pressed":String(pressed), onclick}, lead, label);
+    this.chips.append(chip("Tutte", !S.fam && !S.tagF, ()=>{ S.fam=""; S.tagF=""; this.update(); }));
+    if (miss) this.chips.append(chip("Manca attestato", S.tagF==="MISS", ()=>{ S.tagF = S.tagF==="MISS"?"":"MISS"; this.update(); }));
+    for (const tg of TAG_ORDER.filter(x=>tagsUsed.has(x))) this.chips.append(chip(PICT[tg].name.split(" ·")[0], S.tagF===tg, ()=>{ S.tagF = S.tagF===tg?"":tg; this.update(); }, PICT[tg].img ? el("img",{src:PICT[tg].img, alt:""}) : null));
+    const cstUsed = new Set(all.map(cstOf).filter(Boolean));
+    for (const c of ["CST","NO CST"].filter(x=>cstUsed.has(x))) this.chips.append(chip(c, S.tagF===c, ()=>{ S.tagF = S.tagF===c?"":c; this.update(); }, el("img",{src:PICT[c].img, alt:""})));
+    for (const f of FAMS.filter(f=>fams.has(f[0]))) this.chips.append(chip(f[2], S.fam===f[0], ()=>{ S.fam = S.fam===f[0]?"":f[0]; this.update(); }, el("i",{style:"background:var(--f-"+f[1]+")"})));
+    /* elenco */
+    const list = sortTanks(all.filter(t => { const e=eff(t);
+      return matchQ(t,S.q) && (!S.fam || famInfo(e.fam).key===S.fam) && (!S.tagF || (S.tagF==="MISS" ? missAtt(t) : (S.tagF==="CST" || S.tagF==="NO CST") ? cstOf(t)===S.tagF : e.tg.includes(S.tagF))); }));
+    this.list.textContent="";
+    if (!all.length){ const e=loadingOrEmpty(); if(e) this.list.append(e); return; }
+    if (!list.length){ this.list.append(el("div",{class:"empty"}, el("h3",{text:"Nessuna tank trovata"}), "Prova a cambiare la ricerca o il filtro.")); return; }
+    if (S.gView === "righe"){ this.list.append(this.rows(list)); return; }
+    const wrap = el("div",{class:"glist"});
+    for (const [k, ts] of groupBy(list)){
+      const e = eff(ts[0]); const sum = ts.reduce((s,t)=>s+(Number(t.hl)||0),0); const fc = famStyle(e.fam);
+      wrap.append(el("section",{class:"group", style:fc},
+        el("div",{class:"ghead"},
+          el("div",{class:"gid"},
+            el("div",{class:"pcode"}, famDot(e.fam), el("b",{text:cd(ts[0].articolo)}), el("span",{class:"pname",text:e.name || "Codice non in anagrafica"})),
+            el("div",{class:"ptags"}, picts(e.tg), aromaChip(e.aroma))),
+          el("div",{class:"gtot"}, el("span",{class:"ntk"}, el("b",{text:String(ts.length)}), " tank"), el("span",{class:"hl"}, fmtHL(sum), el("small",{text:" HL"})))),
+        el("div",{class:"tgrid"}, ts.map((t,i) => {
+          const m = missAtt(t); const c = cstOf(t); const ok = checkedToday(t);
+          return el("button",{class:"tcard"+(m?" miss":""), style:fc, type:"button", onclick:()=>openTank(t.id), "aria-label":"Tank "+cd(t.articolo)+" "+fmtHL(t.hl)+" HL"},
+            el("div",{class:"trow"}, el("span",{class:"tcode",text:cd(t.articolo)+(ts.length>1?" · "+(i+1)+"/"+ts.length:"")}), c ? el("img",{class:"cst", src:PICT[c].img, alt:c, title:c}) : null),
+            el("div",{class:"thl"}, fmtHL(t.hl), el("small",{text:" HL"})),
+            m ? el("div",{class:"tatt miss",text:"Manca attestato"}) : el("div",{class:"tatt"}, t.attestato ? "Att. "+t.attestato : "—"),
+            el("div",{class:"tfoot"}, el("span",{text:"Carico "+fmtD(t.dataCarico)}), ok ? el("span",{class:"tok",text:"✓ oggi"}) : null));
+        }))));
+    }
+    this.list.append(wrap);
+  }
+};
+
+/* ---------- DA RILEVARE ---------- */
+views.rileva = {
+  mount(main){
+    this.ban = el("div",{style:"display:contents"});
+    this.prog = el("div",{class:"progress"});
+    const search = el("div",{class:"search"}, ICON_SEARCH(), el("input",{id:"r-q", type:"search", placeholder:"Cerca prodotto (es. ACT03) o attestato", value:S.rq, oninput:e=>{ S.rq=e.target.value; this.update(); }, "aria-label":"Cerca"}));
+    this.todo = el("button",{class:"chip", type:"button", "aria-pressed":String(S.rTodo), text:"Solo da rilevare", onclick:()=>{ S.rTodo=!S.rTodo; this.todo.setAttribute("aria-pressed",String(S.rTodo)); this.update(); }});
+    this.list = el("div",{class:"rlist"});
+    main.append(this.ban, this.prog, el("div",{class:"toolbar"}, search, this.todo, el("button",{class:"btn", type:"button", onclick:()=>openMovs()}, "Movimenti"), el("a",{class:"btn",href:"#rapida"},"+ Nuova tank"), el("button",{class:"btn danger", type:"button", onclick:()=>closeRound()}, "Chiudi rilevamento")), this.list);
+  },
+  update(){
+    this.ban.textContent=""; this.ban.append(...banners());
+    const all = active(); const done = all.filter(checkedToday);
+    const pct = all.length ? Math.round(done.length/all.length*100) : 0;
+    this.prog.textContent="";
+    this.prog.append(el("div",{class:"top2"}, el("span",{}, el("span",{class:"big num",text:done.length+" / "+all.length}), " tank rilevate oggi"), el("span",{class:"hint",text:"Rilevamento del "+fmtD(today())})),
+      el("div",{class:"bar",role:"progressbar","aria-valuenow":pct,"aria-valuemin":0,"aria-valuemax":100}, el("i",{style:"width:"+pct+"%"})));
+    const list = sortTanks(all.filter(t => matchQ(t,S.rq) && (!S.rTodo || !checkedToday(t))));
+    this.list.textContent="";
+    if (!all.length){ const e=loadingOrEmpty(); if(e) this.list.append(e); return; }
+    if (!list.length){ const fine = S.rTodo && !S.rq; this.list.append(el("div",{class:"empty"}, el("h3",{text: fine ? "Rilevamento completato" : "Nessuna tank trovata"}), fine ? "Tutte le tank sono state rilevate oggi." : "Prova a cambiare la ricerca.")); return; }
+    const ro = !canWrite();
+    const tbl = el("div",{class:"rtable"});
+    tbl.append(el("div",{class:"rrow rth","aria-hidden":"true"}, el("span",{text:"Prodotto"}), el("span",{text:"Attest."}), el("span",{style:"text-align:center",text:"CST"}), el("span",{class:"rdh",text:"Carico"}), el("span",{style:"text-align:right",text:"HL"})));
+    for (const t of list){
+      const e = eff(t); const m = missAtt(t); const ok = checkedToday(t); const code = cd(t.articolo);
+      const d = S.drafts[t.id] != null ? S.drafts[t.id] : hlIn(t.hl);
+      const inp = el("input",{id:"hl-"+t.id, type:"text", inputmode:"decimal", value:d, "aria-label":"HL tank "+code, disabled:ro});
+      const markChanged = () => inp.classList.toggle("changed", Math.abs(parseNum(inp.value) - Number(t.hl)) > 1e-9);
+      inp.addEventListener("input", ()=>{ S.drafts[t.id]=inp.value; markChanged(); });
+      inp.addEventListener("keydown", ev=>{ if (ev.key==="Enter"){ ev.preventDefault(); confirmTank(t, inp.value); } });
+      markChanged();
+      let armed=false, timer=null;
+      const bEmpty = el("button",{class:"ib del", type:"button", disabled:ro, title:"Segna svuotata", "aria-label":"Segna svuotata "+code, onclick:async()=>{
+        if (!armed){ armed=true; bEmpty.classList.add("armed"); toast("Tocca di nuovo per segnare "+code+" svuotata"); timer=setTimeout(()=>{ armed=false; bEmpty.classList.remove("armed"); }, 4000); return; }
+        clearTimeout(timer);
+        if (await writeTank(t.id, {stato:"svuotato", dataSvuotamento:today()}, {tipo:"svuotato", da:Number(t.hl)})) toast(code+" segnata svuotata", async()=>{ await writeTank(t.id, {stato:"attivo", dataSvuotamento:null}, {tipo:"ripristino"}); });
+      }}, svg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>'));
+      const dc = t.dataCarico ? t.dataCarico.slice(8,10)+"/"+t.dataCarico.slice(5,7) : "—";
+      tbl.append(el("div",{class:"rrow"+(ok?" done":""), style:"--fc:"+famInfo(e.fam).css, title:[code, e.name, e.aroma, cstOf(t), t.note].filter(Boolean).join(" · ")},
+        el("span",{class:"rc",text:code}),
+        el("span",{class:"ra"+(m?" miss":""), text: m ? "MANCA" : (t.attestato || "")}),
+        e.cst ? el("img",{class:"cst rcst", src:PICT[e.cst].img, alt:e.cst, title:e.cst}) : el("span"),
+        el("span",{class:"rd",text:dc}),
+        inp,
+        el("button",{class:"ib ok", type:"button", disabled:ro, title: ok ? "Aggiorna HL" : "Confermo HL", "aria-label":"Confermo HL "+code, onclick:()=>confirmTank(t, inp.value)}, svg('<path d="M5 12l5 5 9-10"/>')),
+        el("button",{class:"ib", type:"button", title:"Modifica", "aria-label":"Modifica "+code, onclick:()=>openTank(t.id, true)}, svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>')),
+        bEmpty));
+    }
+    this.list.append(tbl);
+  }
+};
+async function confirmTank(t, raw){
+  const v = parseNum(raw);
+  if (isNaN(v) || v < 0 || v > 1000){ toast("HL non valido: scrivi un numero, per esempio 9,5"); return; }
+  const prev = {hl:t.hl, ultimoControllo:t.ultimoControllo || null, controlli:(S.tanks.get(t.id)||{}).controlli || []};
+  const nowC = new Date().toISOString();
+  const changed = Math.abs(v - Number(t.hl)) > 1e-9;
+  const ok = await writeTank(t.id, {hl:v, ultimoControllo:{at:nowC, by:S.me, hl:v}, ...(changed ? {} : {controlli:[...prev.controlli.slice(-89), {t:nowC, by:S.me, hl:v}]})}, changed ? {tipo:"rettifica", da:Number(t.hl), hl:v} : null);
+  if (!ok) return;
+  delete S.drafts[t.id];
+  toast(cd(t.articolo)+" · "+fmtHL(v)+" HL "+(changed?"aggiornata":"confermata"), async ()=>{
+    const cur = S.tanks.get(t.id); if (!cur) return;
+    const storia = (cur.storia||[]).slice(); if (changed) storia.pop();
+    try { await S.db.collection("tanks").doc(t.id).update({hl:prev.hl, ultimoControllo:prev.ultimoControllo, controlli:prev.controlli, storia}); } catch(e){ handleWriteErr(e); }
+  });
+  update();
+}
+
+/* ---------- campi riusati ---------- */
+function allProducts(){ const m=new Map(S.prodBase); for (const [k,v] of S.prodOver) m.set(k,v); return m; }
+function articoloField(id, initial, onPick){
+  const inp = el("input",{id, type:"text", autocomplete:"off", autocapitalize:"characters", spellcheck:"false", value:initial ? cd(initial) : "", placeholder:"Es. 03, 112, 14T", class:"big"});
+  const box = el("div",{class:"sugg", hidden:true});
+  const show = () => {
+    const q = canon(inp.value); box.textContent="";
+    if (!q){ box.hidden=true; return; }
+    const res=[]; const all=allProducts();
+    for (const [k,p] of all) if (k.startsWith(q)) res.push([0,k,p]);
+    if (res.length < 8) for (const [k,p] of all){ if (!k.startsWith(q) && norm((p.t||"")+" "+(p.e||"")+" "+(p.ar||"")).includes(norm(inp.value))) res.push([1,k,p]); if (res.length>40) break; }
+    res.sort((a,b)=>a[0]-b[0] || a[1].length-b[1].length || natCmp(a[1],b[1]));
+    for (const [,k,p] of res.slice(0,8)) box.append(el("button",{type:"button", onmousedown:e=>e.preventDefault(), onclick:()=>{ inp.value=cd(p.c); box.hidden=true; onPick(p.c); }},
+      el("b",{text:cd(p.c)}), el("span",{text:(p.t||p.e||"")+(p.ar?" · "+p.ar:"")}), picts((p.tg||"").split(",").filter(Boolean))));
+    box.hidden = !box.children.length;
+  };
+  inp.addEventListener("input", ()=>{ show(); onPick(inp.value); });
+  inp.addEventListener("focus", show);
+  inp.addEventListener("blur", ()=>setTimeout(()=>box.hidden=true,150));
+  inp.addEventListener("keydown", e=>{ if (e.key==="Escape") box.hidden=true; });
+  return {inp, box};
+}
+function prodBox(code){
+  if (!canon(code)) return el("div",{class:"hint",text:"Scrivi il codice: nome, pittogrammi e aroma arrivano dall'anagrafica."});
+  const p = info(code);
+  if (!p) return el("div",{class:"pbox"}, el("div",{class:"hint warn",text:"Codice non in anagrafica: puoi salvarlo lo stesso e aggiungerlo dopo in Prodotti."}), el("div",{class:"hint", text:"Verrà registrato come "+cd(code)}));
+  const dl = el("dl",{}); const add=(k,v)=>{ if(v) dl.append(el("dt",{text:k}), el("dd",{text:v})); };
+  add("Descrizione", p.e); add("Densità", p.d); add("Acidità", p.a); add("Note", p.n);
+  return el("div",{class:"pbox"},
+    el("div",{class:"row1"}, famDot(p.f), el("b",{text:cd(p.c)}), el("span",{text:p.t}), picts(p.tg, null, true), aromaChip(p.ar)),
+    p.tg.includes("IGP") ? el("div",{class:"callout igp",text:"Prodotto ABM IGP: l'attestato CSQA è obbligatorio."}) : null,
+    p.i ? el("div",{class:"callout istr",text:"Istruzioni: "+p.i}) : null,
+    dl.children.length ? dl : null);
+}
+function sealsEditor(initial, excludeId, onChange){
+  const wrap = el("div",{class:"seals"}); const warn = el("div",{class:"hint warn"});
+  const vals = (initial && initial.length ? initial.slice() : ["",""]);
+  const others = sealCounts(active().filter(t=>t.id!==excludeId));
+  const get = () => [...wrap.querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
+  const check = () => {
+    const dup = get().map(norm).filter(s => others.has(s));
+    warn.textContent = dup.length ? "Attenzione: il sigillo "+dup.join(", ")+" è già su un'altra tank." : "";
+    onChange && onChange();
+  };
+  let n=0;
+  const addRow = v => { n++;
+    const i = el("input",{type:"text", inputmode:"numeric", value:v||"", placeholder:"Sigillo "+n, class:"mono", oninput:check, "aria-label":"Sigillo "+n});
+    const row = el("div",{class:"seal"}, i, el("button",{type:"button",class:"btn ghost","aria-label":"Rimuovi sigillo",text:"✕", onclick:()=>{ row.remove(); check(); }}));
+    wrap.insertBefore(row, addBtn);
+  };
+  const addBtn = el("button",{type:"button",class:"btn ghost",text:"+ Sigillo", onclick:()=>{ addRow(""); wrap.querySelectorAll("input")[wrap.querySelectorAll("input").length-1].focus(); }});
+  wrap.append(addBtn); vals.forEach(addRow);
+  setTimeout(check);
+  return {node: el("div",{style:"display:flex;flex-direction:column;gap:6px"}, wrap, warn), get, wrap};
+}
+const cstSeg = (name, val) => el("div",{class:"seg", role:"radiogroup", "aria-label":"CST"}, [["","Non indicato"],["CST","CST"],["NO CST","NO CST"]].map(([v,l]) => el("label",{}, el("input",{type:"radio", name, value:v, checked: (val||"")===v}), l)));
+const segVal = (root, name) => { const x = root.querySelector('input[name="'+name+'"]:checked'); return x ? x.value : ""; };
+
+/* ---------- NUOVA TANK ---------- */
+views.nuovo = {
+  keep:null,
+  mount(main){
+    const k = this.keep || {};
+    const infoWrap = el("div",{class:"full"});
+    const art = articoloField("n-art", k.articolo, code => { infoWrap.textContent=""; infoWrap.append(prodBox(code)); refresh(); });
+    const hl = el("input",{id:"n-hl", type:"text", inputmode:"decimal", class:"big", placeholder:"10", oninput:()=>refresh()});
+    const dt = el("input",{id:"n-data", type:"date", value:k.dataCarico || today()});
+    const att = el("input",{id:"n-att", type:"text", value:k.attestato||"", placeholder:"Numero attestato CSQA", oninput:()=>refresh()});
+    const attLbl = el("label",{for:"n-att",text:"Attestato"});
+    const cst = cstSeg("n-cst", k.cst);
+    const note = el("textarea",{id:"n-note", rows:2, placeholder:"Es. da svuotamento, da filtrare…"});
+    const seals = sealsEditor([], null, ()=>refresh());
+    const list = el("ul",{class:"checklist full", "aria-live":"polite"});
+    const data = () => ({articolo:canon(art.inp.value), hl:parseNum(hl.value), dataCarico:dt.value || today(), attestato:att.value.trim(), cst:segVal(form,"n-cst"), sigilli:seals.get(), note:note.value.trim()});
+    const quick = !!S.quick;
+    const refresh = () => {
+      const c = checks(data(), quick);
+      list.textContent=""; list.append(el("li",{class:"hint",style:"color:var(--muted)",text:"Per salvare servono:"}));
+      c.list.forEach(([ok,l,opt]) => list.append(el("li",{class:ok?"ok":(opt?"w":""),text:l})));
+      attLbl.classList.toggle("req", c.igp && !quick);
+      att.classList.toggle("missing", c.igp && !att.value.trim());
+      btn1.disabled = btn2.disabled = !c.ok || !canWrite();
+    };
+    const save = async (again) => {
+      const d = data(); const c = checks(d, quick);
+      if (!c.ok){ toast("Completa: "+c.list.filter(x=>!x[0] && !x[2]).map(x=>x[1]).join(", ")); return; }
+      btn1.disabled = btn2.disabled = true;
+      const id = await createTank(d, quick);
+      if (!id){ refresh(); return; }
+      const manca = c.list.filter(x=>!x[0] && x[2]).length;
+      toast("Tank "+cd(d.articolo)+" da "+fmtHL(d.hl)+" HL aggiunta"+(manca ? " · da completare in ufficio" : ""));
+      this.keep = again ? {articolo:d.articolo, dataCarico:d.dataCarico, attestato:d.attestato, cst:d.cst} : null;
+      if (quick && !again){ location.hash = "#rileva"; return; }
+      render();
+      if (again) setTimeout(()=>{ const x=document.getElementById("n-hl"); x && x.focus(); }, 30);
+    };
+    const btn1 = el("button",{class:"btn primary", type:"submit"}, "Salva tank");
+    const btn2 = el("button",{class:"btn", type:"button", onclick:()=>save(true)}, "Salva e aggiungine un'altra uguale");
+    const form = el("form",{class:"form", onsubmit:e=>{ e.preventDefault(); save(false); }},
+      el("div",{class:"field full"}, el("label",{for:"n-art",class:"req",text:"Articolo"}), art.inp, art.box),
+      infoWrap,
+      el("div",{class:"field"}, el("label",{for:"n-hl",class:"req",text:"Quantità (HL)"}), hl),
+      el("div",{class:"field"}, el("label",{for:"n-data",text:"Data carico"}), dt),
+      el("div",{class:"field full"}, el("span",{class:"lbl"+(quick?"":" req"),text:"Sigilli"}), seals.node),
+      el("div",{class:"field"}, attLbl, att),
+      el("div",{class:"field"}, el("span",{class:"lbl",text:"CST"}), cst),
+      el("div",{class:"field full"}, el("label",{for:"n-note",text:"Note"}), note),
+      list,
+      el("div",{class:"formacts full"}, btn1, btn2));
+    infoWrap.append(prodBox(k.articolo||""));
+    main.append(el("div",{class:"center"}, ...banners(), el("h2",{class:"vt",text: this.keep ? "Altra tank "+cd(this.keep.articolo) : quick ? "Nuova tank dal rilevamento" : "Nuova tank"}),
+      quick ? el("div",{class:"banner info"}, "Aggiunta rapida: servono solo articolo e HL. Sigilli e attestato si possono completare dopo dalla scheda della tank. ", el("a",{href:"#rileva",text:"Torna a Da rilevare"})) : null, form));
+    refresh();
+    if (S.canWrite === false || S.dbMissing) [...form.elements].forEach(x=>x.disabled=true);
+  }
+};
+
+/* ---------- scheda tank ---------- */
+function openTank(id, editNow){
+  const t0 = S.tanks.get(id); if (!t0) return;
+  const t = {id, ...t0}; const e = eff(t); const ro = !canWrite();
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (S.dirty) update(); };
+  const onKey = ev => { if (ev.key==="Escape") close(); };
+  const fact = (k,v,miss) => el("div",{class:"fact"+(miss?" miss":"")}, el("div",{class:"k",text:k}), el("div",{class:"v"+(/Sigilli|Attestato/.test(k)?" mono":"")}, v || "—"));
+  const facts = el("div",{class:"facts"},
+    fact("Quantità", fmtHL(t.hl)+" HL"), fact("Carico", fmtD(t.dataCarico)),
+    fact("Attestato", t.attestato || (e.igp ? "Manca (obbligatorio)" : ""), missAtt(t)),
+    fact("Sigilli", (t.sigilli||[]).join(" · ")), e.cst ? fact("CST", e.cst) : null,
+    e.dens ? fact("Densità", e.dens) : null, e.acid ? fact("Acidità", e.acid) : null);
+  /* modifica */
+  const art = articoloField("e-art", t.articolo, ()=>{});
+  const hl = el("input",{id:"e-hl", type:"text", inputmode:"decimal", class:"big", value:hlIn(t.hl)});
+  const dt = el("input",{id:"e-data", type:"date", value:t.dataCarico||""});
+  const att = el("input",{id:"e-att", type:"text", value:t.attestato||""});
+  const note = el("textarea",{id:"e-note", rows:2, value:t.note||""});
+  const tip = el("input",{id:"e-tip", type:"text", value:t.tipologia||"", placeholder:(info(t.articolo)||{}).t||""});
+  const den = el("input",{id:"e-den", type:"text", value:t.densita||"", placeholder:(info(t.articolo)||{}).d||""});
+  const aci = el("input",{id:"e-aci", type:"text", value:t.acidita||"", placeholder:(info(t.articolo)||{}).a||""});
+  const seals = sealsEditor(t.sigilli||[], id);
+  const err = el("div",{class:"hint warn full"});
+  const conf = el("div",{class:"full"});
+  const askConfirm = (msg, label, fn) => { conf.textContent=""; conf.append(el("div",{class:"confirm"}, el("span",{text:msg}), el("button",{class:"btn danger",type:"button",text:label,onclick:fn}), el("button",{class:"btn ghost",type:"button",text:"Annulla",onclick:()=>conf.textContent=""}))); };
+  const save = async () => {
+    const h = parseNum(hl.value);
+    if (!canon(art.inp.value)){ err.textContent="Il codice articolo non può essere vuoto."; return; }
+    if (isNaN(h) || h<0 || h>1000){ err.textContent="HL non valido."; return; }
+    const patch = {articolo:canon(art.inp.value), hl:h, dataCarico:dt.value, attestato:att.value.trim(), cst:segVal(form,"e-cst"), note:note.value.trim(), sigilli:seals.get(), tipologia:tip.value.trim(), densita:den.value.trim(), acidita:aci.value.trim()};
+    const before = {...t, articolo:canon(t.articolo), cst:cstOf(t)};
+    const changes = Object.keys(patch).filter(k => JSON.stringify(patch[k] ?? "") !== JSON.stringify(before[k] ?? (k==="sigilli"?[]:"")));
+    if (!changes.length){ close(); return; }
+    const ev = (changes.length===1 && changes[0]==="hl") ? {tipo:"rettifica", da:Number(t.hl), hl:h} : {tipo:"modifica", campi:changes, ...(changes.includes("hl") ? {da:Number(t.hl), hl:h} : {})};
+    if (await writeTank(id, patch, ev)){ toast("Tank "+cd(patch.articolo)+" salvata"+(checks({...patch}).igp && !patch.attestato ? " · manca ancora l'attestato" : "")); close(); }
+  };
+  const svuota = () => askConfirm("Segno la tank come svuotata oggi? Resta nello storico.", "Sì, svuotata", async ()=>{
+    if (await writeTank(id, {stato:"svuotato", dataSvuotamento:today()}, {tipo:"svuotato", da:Number(t.hl)})){ toast("Tank "+cd(t.articolo)+" svuotata", async ()=>{ await writeTank(id,{stato:"attivo", dataSvuotamento:null},{tipo:"ripristino"}); }); close(); }
+  });
+  const ripristina = async () => { if (await writeTank(id, {stato:"attivo", dataSvuotamento:null}, {tipo:"ripristino"})){ toast("Tank rimessa in giacenza"); close(); } };
+  const elimina = () => askConfirm("Elimino la tank del tutto? Solo per righe inserite per errore: non si può annullare.", "Elimina", async ()=>{
+    try { await S.db.collection("tanks").doc(id).delete(); toast("Tank eliminata"); close(); } catch(x){ handleWriteErr(x); }
+  });
+  const form = el("form",{class:"form", onsubmit:ev=>{ ev.preventDefault(); save(); }},
+    el("div",{class:"field full"}, el("label",{for:"e-art",text:"Articolo"}), art.inp, art.box),
+    el("div",{class:"field"}, el("label",{for:"e-hl",text:"Quantità (HL)"}), hl),
+    el("div",{class:"field"}, el("label",{for:"e-data",text:"Data carico"}), dt),
+    el("div",{class:"field full"}, el("span",{class:"lbl",text:"Sigilli"}), seals.node),
+    el("div",{class:"field"}, el("label",{for:"e-att",class:e.igp?"req":null,text:"Attestato"}), att),
+    el("div",{class:"field"}, el("span",{class:"lbl",text:"CST"}), cstSeg("e-cst", cstOf(t))),
+    el("div",{class:"field full"}, el("label",{for:"e-note",text:"Note"}), note),
+    el("details",{class:"full"}, el("summary",{class:"hint",style:"cursor:pointer",text:"Valori diversi dall'anagrafica (solo per questa tank)"}),
+      el("div",{class:"form",style:"margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))"},
+        el("div",{class:"field"}, el("label",{for:"e-tip",text:"Tipologia"}), tip), el("div",{class:"field"}, el("label",{for:"e-den",text:"Densità"}), den), el("div",{class:"field"}, el("label",{for:"e-aci",text:"Acidità"}), aci))),
+    err, conf,
+    el("div",{class:"formacts full"},
+      el("button",{class:"btn primary",type:"submit",disabled:ro},"Salva modifiche"),
+      t.stato==="svuotato" ? el("button",{class:"btn",type:"button",disabled:ro,onclick:ripristina},"Rimetti in giacenza") : el("button",{class:"btn",type:"button",disabled:ro,onclick:svuota},"Segna svuotata"),
+      el("button",{class:"btn danger",type:"button",disabled:ro,onclick:elimina},"Elimina")));
+  if (ro) [...form.elements].forEach(x=>x.disabled=true);
+  const edit = el("details",{}, el("summary",{class:"btn",style:"list-style:none;width:max-content",text:"Modifica tank"}), el("div",{style:"margin-top:12px"}, form));
+  if (missAtt(t) || editNow) edit.open = true;
+  const hist = el("div",{class:"panel"}, el("h3",{text:"Storia della tank"}), el("div",{class:"body"}, movList((t.storia||[]).slice().reverse().map(m=>({...m, art:t.articolo})), false)));
+  const sheet = el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Tank "+cd(t.articolo)},
+    el("div",{class:"shead"},
+      el("div",{class:"t"}, el("div",{class:"pcode"}, famDot(e.fam), el("b",{text:cd(t.articolo)}), t.stato==="svuotato" ? el("span",{class:"hint",text:"svuotata il "+fmtD(t.dataSvuotamento)}) : null),
+        el("div",{class:"pname",text:e.name}), el("div",{class:"ptags"}, picts(e.tg, e.cst, true), aromaChip(e.aroma))),
+      el("button",{class:"btn ghost",type:"button","aria-label":"Chiudi",text:"✕",onclick:close})),
+    e.istr ? el("div",{class:"callout istr",text:"Istruzioni: "+e.istr}) : null,
+    t.note ? el("div",{class:"callout igp",text:t.note}) : null,
+    facts,
+    t.ultimoControllo ? el("div",{class:"hint"}, "Ultimo rilevamento: "+fmtDT(t.ultimoControllo.at)+" · "+fmtHL(t.ultimoControllo.hl)+" HL ", whoSpan(t.ultimoControllo.by)) : null,
+    edit, hist);
+  const ov = el("div",{class:"overlay", onclick:ev=>{ if (ev.target===ov) close(); }}, sheet);
+  document.body.append(ov); document.addEventListener("keydown", onKey);
+  fillNames(sheet);
+}
+
+/* ---------- nomi ---------- */
+function whoSpan(id){ return id ? el("span",{class:"who","data-uid":id}) : null; }
+async function fillNames(root){
+  const spans=[...root.querySelectorAll("[data-uid]")]; if (!spans.length || !S.user) return;
+  const ids=[...new Set(spans.map(s=>s.dataset.uid))];
+  try { const ps = await S.user.profiles(ids); for (const s of spans){ const p=ps[s.dataset.uid]; s.textContent = "· " + ((p && p.isMe) ? "tu" : ((p && p.name) || "qualcuno")); } } catch(e){}
+}
+const TIPI = {carico:"Carico", rettifica:"Rettifica HL", modifica:"Modifica", svuotato:"Svuotata", ripristino:"Rimessa in giacenza", conferma:"Rilevata"};
+function movList(items, showArt){
+  if (!items.length) return el("div",{class:"hint",text:"Nessun movimento registrato. Le tank importate dall'Excel partono senza storia."});
+  return el("div",{}, items.map(m => el("div",{class:"mov"},
+    el("div",{class:"when",text:fmtDT(m.t)}),
+    el("div",{}, showArt ? el("b",{class:"mono",text:cd(m.art)+" "}) : null,
+      TIPI[m.tipo] || m.tipo,
+      m.tipo==="rettifica" || (m.tipo==="modifica" && m.da!=null) ? " "+fmtHL(m.da)+" → "+fmtHL(m.hl)+" HL" : (m.tipo==="carico" || m.tipo==="conferma") ? " "+fmtHL(m.hl)+" HL" : m.tipo==="svuotato" && m.da!=null ? " (erano "+fmtHL(m.da)+" HL)" : "",
+      m.campi ? el("span",{class:"hint",text:" · "+m.campi.join(", ")}) : null, m.nota ? el("span",{class:"hint",text:" · "+m.nota}) : null, " ", whoSpan(m.by)))));
+}
+
+/* ---------- CHIUDI RILEVAMENTO ---------- */
+function closeRound(){
+  const todo = sortTanks(active().filter(t => !checkedToday(t)));
+  if (!todo.length){ toast("Tutte le tank sono state rilevate oggi: non c'è niente da chiudere."); return; }
+  const sel = new Set(todo.map(t => t.id));
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (S.dirty) update(); };
+  const onKey = ev => { if (ev.key==="Escape") close(); };
+  const btn = el("button",{class:"btn danger", type:"button"});
+  const setBtn = () => { btn.textContent = "Segna svuotate ("+sel.size+")"; btn.disabled = !sel.size || !canWrite(); };
+  const boxes = [];
+  const rows = todo.map(t => { const e = eff(t);
+    const cb = el("input",{type:"checkbox", checked:true, onchange:()=>{ if (cb.checked) sel.add(t.id); else sel.delete(t.id); setBtn(); }}); boxes.push([cb,t.id]);
+    return el("label",{class:"closerow", style:famStyle(e.fam)}, cb, el("b",{text:cd(t.articolo)}), el("span",{class:"cn",text:e.name || ""}), el("span",{class:"num ch",text:fmtHL(t.hl)+" HL"}), el("span",{class:"hint cd",text:"Carico "+fmtD(t.dataCarico)+(t.attestato?" · Att. "+t.attestato:"")})); });
+  const all = v => { for (const [cb,id] of boxes){ cb.checked = v; if (v) sel.add(id); else sel.delete(id); } setBtn(); };
+  btn.onclick = async () => {
+    btn.disabled = true; let n = 0;
+    for (const id of [...sel]){ const t = S.tanks.get(id); if (!t || t.stato==="svuotato") continue;
+      if (await writeTank(id, {stato:"svuotato", dataSvuotamento:today()}, {tipo:"svuotato", da:Number(t.hl), nota:"non trovata al rilevamento"})) n++; }
+    toast(n+" tank segnate svuotate. Le trovi in Storico."); close();
+  };
+  setBtn();
+  const ov = el("div",{class:"overlay", onclick:ev=>{ if (ev.target===ov) close(); }}, el("div",{class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Chiudi rilevamento"},
+    el("div",{class:"shead"}, el("div",{class:"t"}, el("b",{text:"Chiudi rilevamento"}), el("div",{class:"pname",text:todo.length+" tank non rilevate oggi. Spunta quelle che non ci sono più: verranno segnate svuotate oggi e restano nello Storico."})), el("button",{class:"btn ghost",type:"button","aria-label":"Chiudi",text:"✕",onclick:close})),
+    el("div",{class:"formacts"}, el("button",{class:"btn",type:"button",onclick:()=>all(true)},"Seleziona tutte"), el("button",{class:"btn",type:"button",onclick:()=>all(false)},"Nessuna")),
+    el("div",{class:"closelist"}, rows),
+    el("div",{class:"formacts"}, btn, el("button",{class:"btn ghost",type:"button",onclick:close},"Annulla"))));
+  document.body.append(ov); document.addEventListener("keydown", onKey);
+}
+
+/* ---------- MOVIMENTI (con filtro) ---------- */
+let movF = "";
+const MOVF = [["","Tutti"],["conferma","Rilevate"],["carico","Carico"],["svuotato","Scarico"],["rettifica","Rettifica"]];
+function allMovs(f){
+  const out=[];
+  for (const [id,t] of S.tanks){
+    for (const m of (t.storia||[])) if (!f || m.tipo===f) out.push({...m, art:t.articolo, id});
+    if (!f || f==="conferma"){
+      const seen = new Set();
+      for (const c of (t.controlli||[])){ seen.add(c.t); out.push({tipo:"conferma", t:c.t, hl:c.hl, by:c.by, art:t.articolo, id}); }
+      const uc = t.ultimoControllo;
+      if (uc && uc.at && !seen.has(uc.at) && !(t.storia||[]).some(m => m.t===uc.at)) out.push({tipo:"conferma", t:uc.at, hl:uc.hl, by:uc.by, art:t.articolo, id});
+    }
+  }
+  return out.sort((a,b)=>String(b.t).localeCompare(String(a.t)));
+}
+function openMovs(){
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (S.dirty) update(); };
+  const onKey = ev => { if (ev.key==="Escape") close(); };
+  const chips = el("div",{class:"movf", role:"group", "aria-label":"Filtra per tipo"}); const body = el("div",{});
+  const draw = () => {
+    chips.textContent = "";
+    for (const [v,l] of MOVF) chips.append(el("button",{type:"button", "data-k":v||"all", "aria-pressed":String(movF===v), onclick:()=>{ movF=v; draw(); }}, el("b",{text:String(allMovs(v).length)}), el("span",{text:l})));
+    const items = allMovs(movF); body.textContent = "";
+    if (items.length > 150) body.append(el("div",{class:"hint",text:"Mostro gli ultimi 150 di "+items.length+"."}));
+    body.append(movList(items.slice(0,150), true)); fillNames(body);
+  };
+  const ov = el("div",{class:"overlay", onclick:ev=>{ if (ev.target===ov) close(); }}, el("div",{class:"sheet", role:"dialog", "aria-modal":"true", "aria-label":"Ultimi movimenti"},
+    el("div",{class:"shead"}, el("div",{class:"t"}, el("b",{text:"Ultimi movimenti"}), el("div",{class:"pname",text:"Carichi, scarichi (tank svuotate) e rettifiche degli HL"})), el("button",{class:"btn ghost",type:"button","aria-label":"Chiudi",text:"✕",onclick:close})),
+    chips, body));
+  draw(); document.body.append(ov); document.addEventListener("keydown", onKey);
+}
+
+/* ---------- STORICO ---------- */
+views.storico = {
+  mount(main){
+    this.ban = el("div",{style:"display:contents"});
+    const dt = el("input",{id:"s-data", type:"date", value:S.storDate, max:today(), onchange:e=>{ S.storDate = e.target.value || today(); this.update(); }, style:"padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raised)"});
+    this.dayBody = el("div",{class:"body"}); this.movBody = el("div",{class:"body"}); this.svBody = el("div",{class:"body"});
+    main.append(this.ban, el("h2",{class:"vt",text:"Storico"}), el("div",{class:"two"},
+      el("section",{class:"panel"}, el("h3",{}, "Giacenza al giorno", el("span",{style:"display:flex;gap:8px;align-items:center"}, dt, el("button",{class:"btn",type:"button",onclick:()=>exportExcel(activeAt(S.storDate).map(t=>({...t, hl:hlAt(t,S.storDate)})), S.storDate)},"Excel"))), this.dayBody),
+      el("div",{style:"display:flex;flex-direction:column;gap:14px;min-width:0"},
+        el("section",{class:"panel"}, el("h3",{}, "Ultimi movimenti", el("button",{class:"btn", type:"button", onclick:()=>openMovs()}, "Filtra")), this.movBody),
+        el("section",{class:"panel"}, el("h3",{text:"Svuotate negli ultimi 60 giorni"}), this.svBody))));
+  },
+  update(){
+    this.ban.textContent=""; this.ban.append(...banners());
+    const D = S.storDate; const list = activeAt(D);
+    const byArt = groupBy(list).map(([k,ts]) => ({art:ts[0].articolo, e:eff(ts[0]), n:ts.length, hl:ts.reduce((s,t)=>s+(Number(hlAt(t,D))||0),0)}));
+    const tot = byArt.reduce((s,r)=>s+r.hl,0);
+    this.dayBody.textContent="";
+    this.dayBody.append(el("div",{class:"hint"}, "Il "+fmtD(D)+": ", el("b",{class:"num",text:list.length+" tank"}), " · ", el("b",{class:"num",text:fmtHL(tot)+" HL"}), " in "+byArt.length+" prodotti."));
+    if (D < "2026-11-13") this.dayBody.append(el("div",{class:"hint warn",text:"Prima del 13/11/2026 i dati vengono dal registro Excel: le tank già svuotate allora non sono incluse."}));
+    this.dayBody.append(el("div",{class:"tablewrap"}, el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Prodotto"}), el("th",{text:""}), el("th",{class:"r",text:"Tank"}), el("th",{class:"r",text:"HL"}))),
+      el("tbody",{}, byArt.map(r => el("tr",{class:"click", onclick:()=>{ S.q=cd(r.art); S.fam=""; S.tagF=""; location.hash="#giacenza"; }},
+        el("td",{}, el("div",{class:"pcode"}, famDot(r.e.fam), el("b",{class:"mono",text:cd(r.art)})), el("div",{class:"hint",text:r.e.name})), el("td",{}, picts(r.e.tg), aromaChip(r.e.aroma)), el("td",{class:"r num",text:r.n}), el("td",{class:"r num",text:fmtHL(r.hl)})))))));
+    const movs=[]; for (const [,t] of S.tanks) for (const m of (t.storia||[])) movs.push({...m, art:t.articolo});
+    movs.sort((a,b)=>b.t.localeCompare(a.t));
+    this.movBody.textContent=""; this.movBody.append(movList(movs.slice(0,80), true));
+    const lim = new Date(Date.now()-60*864e5); const limD = lim.getFullYear()+"-"+pad(lim.getMonth()+1)+"-"+pad(lim.getDate());
+    const sv = [...S.tanks.entries()].map(([id,t])=>({id,...t})).filter(t=>t.stato==="svuotato" && (t.dataSvuotamento||"")>=limD).sort((a,b)=>String(b.dataSvuotamento).localeCompare(String(a.dataSvuotamento)));
+    this.svBody.textContent="";
+    this.svBody.append(sv.length ? el("div",{class:"tablewrap"}, el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Svuotata"}), el("th",{text:"Prodotto"}), el("th",{class:"r",text:"HL"}))),
+      el("tbody",{}, sv.map(t => el("tr",{class:"click", onclick:()=>openTank(t.id)}, el("td",{class:"num",text:fmtD(t.dataSvuotamento)}), el("td",{class:"mono",text:cd(t.articolo)}), el("td",{class:"r num",text:fmtHL(t.hl)})))))) : el("div",{class:"hint",text:"Nessuna tank svuotata di recente."}));
+    fillNames(this.movBody);
+  }
+};
+
+/* ---------- PRODOTTI ---------- */
+views.prodotti = {
+  mount(main){
+    this.ban = el("div",{style:"display:contents"});
+    const search = el("div",{class:"search"}, ICON_SEARCH(), el("input",{id:"p-q", type:"search", placeholder:"Cerca codice, descrizione o aroma", value:S.prodQ, oninput:e=>{ S.prodQ=e.target.value; this.update(); }, "aria-label":"Cerca prodotto"}));
+    this.body = el("div",{class:"tablewrap"}); this.count = el("div",{class:"hint"});
+    main.append(this.ban, el("h2",{class:"vt",text:"Prodotti"}), el("div",{class:"toolbar"}, search, el("button",{class:"btn",type:"button",disabled:!canWrite(),onclick:()=>openProd(null)},"+ Nuovo prodotto")), this.count, el("section",{class:"panel"}, this.body));
+  },
+  update(){
+    this.ban.textContent=""; this.ban.append(...banners());
+    const q = norm(S.prodQ); const qc = canon(S.prodQ); const inUse = new Set(active().map(t=>canon(t.articolo)));
+    let rows = [...allProducts().entries()].filter(([k,p]) => !q || k.startsWith(qc) || q.split(" ").every(w => norm(cd(k)+" "+p.t+" "+p.e+" "+p.ar+" "+p.n).includes(w)));
+    rows.sort((a,b)=> (inUse.has(b[0])-inUse.has(a[0])) || natCmp(a[0],b[0]));
+    this.count.textContent = rows.length+" prodotti"+(rows.length>200?" (ne mostro 200: affina la ricerca)":"")+". In alto quelli in giacenza.";
+    this.body.textContent="";
+    this.body.append(el("table",{}, el("thead",{}, el("tr",{}, el("th",{text:"Codice"}), el("th",{text:"Prodotto"}), el("th",{text:"Certificazioni"}), el("th",{text:"Aroma"}))),
+      el("tbody",{}, rows.slice(0,200).map(([k,p]) => el("tr",{class:"click", onclick:()=>openProd(k)},
+        el("td",{}, el("div",{class:"pcode"}, famDot(p.f), el("b",{class:"mono",text:cd(p.c)}))),
+        el("td",{}, p.t || "", p.e ? el("div",{class:"hint",text:p.e}) : null, inUse.has(k) ? el("div",{class:"hint",style:"color:var(--ok)",text:"in giacenza"}) : null),
+        el("td",{}, picts((p.tg||"").split(",").filter(Boolean))), el("td",{}, aromaChip(p.ar)))))));
+  }
+};
+function openProd(k){
+  const p = k ? (allProducts().get(k) || {}) : {}; const ro = !canWrite();
+  const close = () => { ov.remove(); if (S.dirty) update(); };
+  const f = (id,label,val,full) => { const i = el(full?"textarea":"input",{id, type:full?null:"text", rows:full?2:null, value:val||""}); return [i, el("div",{class:"field"+(full?" full":"")}, el("label",{for:id,text:label}), i)]; };
+  const [c,fc] = f("p-c","Codice", p.c ? cd(p.c) : ""); if (k) c.readOnly = true;
+  const [t,ft]=f("p-t","Nome breve",p.t), [ar,far]=f("p-ar","Aroma",p.ar), [d,fd]=f("p-d","Densità",p.d), [a,fa]=f("p-a","Acidità",p.a), [n,fn]=f("p-n","Note",p.n), [i,fi]=f("p-i","Istruzioni",p.i,true), [e,fe]=f("p-e","Descrizione estesa",p.e,true);
+  const tags = new Set((p.tg||"").split(",").filter(Boolean));
+  const tagPick = el("div",{class:"tagpick"}, TAG_ORDER.map(tg => el("label",{}, el("input",{type:"checkbox", value:tg, checked:tags.has(tg)}), pict(tg), PICT[tg].name.split(" ·")[0])));
+  const fam = el("select",{id:"p-f"}, FAMS.map(x => el("option",{value:x[0], selected: famInfo(p.f).key===x[0] ? true : null}, x[2])));
+  const err = el("div",{class:"hint warn full"});
+  const save = async () => {
+    const code = canon(c.value); if (!code){ err.textContent="Scrivi il codice."; return; }
+    if (!k && allProducts().has(code)){ err.textContent="Questo codice esiste già: cercalo e modificalo."; return; }
+    const tg = [...tagPick.querySelectorAll("input:checked")].map(x=>x.value).join(",");
+    try { await S.db.collection("prodotti").doc(keyOf(code)).set({c:code, t:t.value.trim(), d:d.value.trim(), a:a.value.trim(), n:n.value.trim(), s:p.s||"", i:i.value.trim(), e:e.value.trim(), tg, f:fam.value, ar:norm(ar.value), aggiornato:{at:new Date().toISOString(), by:S.me}}); toast("Prodotto "+cd(code)+" salvato"); close(); }
+    catch(x){ handleWriteErr(x); }
+  };
+  const form = el("form",{class:"form", onsubmit:ev=>{ ev.preventDefault(); save(); }}, fc, ft, far, el("div",{class:"field"}, el("label",{for:"p-f",text:"Famiglia (colore)"}), fam),
+    el("div",{class:"field full"}, el("span",{class:"lbl",text:"Certificazioni (pittogrammi)"}), tagPick), fd, fa, fn, fe, fi, err,
+    el("div",{class:"formacts full"}, el("button",{class:"btn primary",type:"submit",disabled:ro},"Salva prodotto"), el("button",{class:"btn ghost",type:"button",onclick:close},"Chiudi")),
+    el("div",{class:"hint full",text:"Le modifiche valgono per tutti. Se spunti IGP, per le nuove tank di questo prodotto l'attestato diventa obbligatorio."}));
+  if (ro) [...form.elements].forEach(x=>{ if (x.textContent!=="Chiudi") x.disabled=true; });
+  const ov = el("div",{class:"overlay", onclick:ev=>{ if (ev.target===ov) close(); }}, el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Prodotto"},
+    el("div",{class:"shead"}, el("div",{class:"t"}, el("div",{class:"pcode"}, famDot(p.f), el("b",{text:p.c?cd(p.c):"Nuovo prodotto"})), el("div",{class:"pname",text:p.t||""})), el("button",{class:"btn ghost",type:"button","aria-label":"Chiudi",text:"✕",onclick:close})), form));
+  document.body.append(ov);
+}
+
+/* ---------- Excel ---------- */
+let xlsxP=null;
+function loadXLSX(){ if (window.XLSX) return Promise.resolve(); if (!xlsxP) xlsxP = new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload=res; s.onerror=()=>{ xlsxP=null; rej(); }; document.head.append(s); }); return xlsxP; }
+async function exportExcel(list, D){
+  if (!S.downloads){ toast("Esportazione non disponibile."); return; }
+  try { await loadXLSX(); } catch(e){ toast("Non riesco a caricare il modulo Excel: controlla la connessione."); return; }
+  const XL = window.XLSX; const L = sortTanks(list.slice());
+  const maxS = Math.max(2, ...L.map(t=>(t.sigilli||[]).length));
+  const head = ["DATA","ARTICOLO","HL","Attestato","CST","TIPOLOGIA","AROMA","CERTIFICAZIONI","DENSITA'","ACIDITA'","NOTE",...Array.from({length:maxS},(_, i)=>"SIGILLO "+(i+1)),"DESCRIZIONE ESTESA"];
+  const rows = L.map(t => { const e=eff(t); const sg=(t.sigilli||[]).slice(); while (sg.length<maxS) sg.push("");
+    return [t.dataCarico ? new Date(t.dataCarico+"T12:00:00") : "", cd(t.articolo), Number(t.hl)||0, t.attestato || (e.igp ? "MANCA" : ""), e.cst, e.name, e.aroma, e.tg.join(", "), e.dens, e.acid, [e.pnote,t.note].filter(Boolean).join(" · "), ...sg.map(x=>/^\d+$/.test(x)?Number(x):x), e.desc]; });
+  const ws = XL.utils.aoa_to_sheet([head, ...rows], {cellDates:true, dateNF:"dd/mm/yyyy"});
+  ws["!cols"] = head.map((h)=>({wch: /TIPOLOGIA|DESCRIZIONE/.test(h) ? 34 : /NOTE|CERTIF/.test(h) ? 20 : 12}));
+  ws["!autofilter"] = {ref: "A1:"+XL.utils.encode_col(head.length-1)+(rows.length+1)};
+  const tot = groupBy(L).map(([k,ts]) => [cd(ts[0].articolo), eff(ts[0]).name, eff(ts[0]).aroma, ts.length, ts.reduce((s,t)=>s+(Number(t.hl)||0),0)]);
+  tot.push(["TOTALE","","",L.length, L.reduce((s,t)=>s+(Number(t.hl)||0),0)]);
+  const ws2 = XL.utils.aoa_to_sheet([["ARTICOLO","TIPOLOGIA","AROMA","TANK","HL"], ...tot]); ws2["!cols"]=[{wch:14},{wch:36},{wch:16},{wch:8},{wch:10}];
+  const wb = XL.utils.book_new(); const [y,m,d] = D.split("-");
+  XL.utils.book_append_sheet(wb, ws, d+"-"+m+"-"+y); XL.utils.book_append_sheet(wb, ws2, "Totali per articolo");
+  const buf = XL.write(wb, {type:"array", bookType:"xlsx"});
+  try { await S.downloads.save({filename:"GIACENZA_TANK_"+d+"-"+m+"-"+y+".xlsx", data:new Uint8Array(buf)}); toast("File Excel pronto"); }
+  catch(e){ if (e && e.code !== "declined") toast("Esportazione non riuscita ("+(e.code||"errore")+")."); }
+}
+
+/* ---------- tema ---------- */
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+const ACCENTS = {bordeaux:["Bordeaux","#7a1f3d","#e58fae"], blu:["Blu","#1d4ed8","#8fb0ff"], verde:["Verde","#15803d","#6fd69a"], viola:["Viola","#6d28d9","#b99cff"], arancio:["Arancio","#c2410c","#ffa86b"], petrolio:["Petrolio","#0f6e7a","#5fd0db"]};
+const TH = { mode: lsGet("tMode") || "auto", acc: lsGet("tAcc") || "bordeaux" };
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyTheme(){
+  const r = document.documentElement;
+  if (TH.mode === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", TH.mode);
+  const dark = TH.mode === "dark" || (TH.mode === "auto" && darkMQ && darkMQ.matches);
+  const a = ACCENTS[TH.acc] || ACCENTS.bordeaux; const c = dark ? a[2] : a[1];
+  r.style.setProperty("--accent", c);
+  r.style.setProperty("--accent-soft", dark ? "color-mix(in srgb, "+c+" 22%, #1c191b)" : "color-mix(in srgb, "+c+" 13%, #ffffff)");
+  r.style.setProperty("--on-accent", dark ? "#140c10" : "#ffffff");
+  r.style.colorScheme = dark ? "dark" : "light";
+}
+if (darkMQ){ if (darkMQ.addEventListener) darkMQ.addEventListener("change", applyTheme); else if (darkMQ.addListener) darkMQ.addListener(applyTheme); }
+function themeMenu(btn){
+  const old = document.querySelector(".themepop"); if (old){ old.remove(); return; }
+  const pop = el("div",{class:"themepop", role:"dialog", "aria-label":"Tema"});
+  const draw = () => { pop.textContent = "";
+    pop.append(el("div",{class:"lbl",text:"Aspetto"}),
+      el("div",{class:"vtog", role:"group"}, [["auto","Automatico"],["light","Chiaro"],["dark","Scuro"]].map(([v,l]) => el("button",{type:"button", "aria-pressed":String(TH.mode===v), onclick:()=>{ TH.mode=v; lsSet("tMode",v); applyTheme(); draw(); }}, l))),
+      el("div",{class:"lbl",text:"Colore principale"}),
+      el("div",{class:"swatches"}, Object.entries(ACCENTS).map(([k,a]) => el("button",{type:"button", class:"sw", "aria-pressed":String(TH.acc===k), style:"--sw:"+a[1], onclick:()=>{ TH.acc=k; lsSet("tAcc",k); applyTheme(); draw(); }}, el("i"), a[0]))));
+  };
+  draw(); document.body.append(pop);
+  const off = ev => { if (ev.type === "keydown" ? ev.key === "Escape" : (!pop.contains(ev.target) && !btn.contains(ev.target))){ pop.remove(); document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); } };
+  setTimeout(() => { document.addEventListener("pointerdown", off); document.addEventListener("keydown", off); });
+}
+applyTheme();
+document.getElementById("themebtn").addEventListener("click", e => themeMenu(e.currentTarget));
+
+route();
+boot();
+</script>
+
+</body></html>

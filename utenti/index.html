@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utenti – Gestionale cantina</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--ink:light-dark(#1b1a18,#ece8e2);--mute:light-dark(#625d55,#a39d94);--line:light-dark(#d9d4cc,#36312b);--acc:#c8371e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:32px;line-height:1.1;margin:6px 0}
+p{color:var(--mute)}
+form{display:flex;gap:8px;flex-wrap:wrap;background:var(--pan);padding:14px;border-radius:12px}
+input{flex:1 1 220px;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+button{font:600 15px system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.x{background:transparent;color:var(--acc);border:1px solid var(--line);min-height:40px}
+ul{list-style:none;padding:0;margin:16px 0;background:var(--pan);border-radius:12px}
+li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}li:first-child{border-top:0}
+li span{flex:1;overflow-wrap:anywhere}li small{color:var(--mute)}
+#msg{min-height:24px;color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Utenti abilitati</h1>
+<p>Chi è in questa lista può aprire Programma, Silos e Tank con il suo account Google. Scrivi l'indirizzo Gmail (o Google) del collega.</p>
+<form id="f"><input id="em" type="email" placeholder="nome.cognome@gmail.com" autocomplete="off" required><button>Abilita</button></form>
+<div id="msg" role="status"></div>
+<ul id="list"><li><span>Caricamento…</span></li></ul>
+</main>
+<script src="../shared/vendor/firebase-app-compat.js"></script>
+<script src="../shared/vendor/firebase-auth-compat.js"></script>
+<script src="../shared/vendor/firebase-firestore-compat.js"></script>
+<script src="../shared/fb.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+gcAuth.ready.then(u=>{
+  const fs=gcAuth.fs;
+  if(!gcAuth.isAdmin()){$('main').innerHTML='<h1>Solo per l\'amministratore</h1><p>Questa pagina la usa solo '+esc(gcAuth.ADMIN)+'.</p>';return;}
+  fs.collection('utenti').onSnapshot(s=>{
+    const rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id.localeCompare(b.id));
+    $('#list').innerHTML='<li><span><b>'+esc(gcAuth.ADMIN)+'</b></span><small>amministratore</small></li>'+rows.map(r=>'<li><span>'+esc(r.id)+'</span><small>'+esc((r.at||'').slice(0,10))+'</small><button class="x" data-del="'+esc(r.id)+'">Togli</button></li>').join('');
+  },e=>{$('#msg').textContent='Lista non leggibile: '+e.message;});
+  $('#f').addEventListener('submit',async e=>{
+    e.preventDefault();const em=$('#em').value.trim().toLowerCase();if(!em)return;
+    try{await fs.doc('utenti/'+em).set({at:new Date().toISOString(),by:u.email});$('#em').value='';$('#msg').textContent=em+' abilitato.';}
+    catch(err){$('#msg').textContent='Non salvato: '+err.message;}
+  });
+  $('#list').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-del]');if(!b)return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Conferma';setTimeout(()=>{b.dataset.sure='';b.textContent='Togli';},4000);return;}
+    try{await fs.doc('utenti/'+b.dataset.del).delete();$('#msg').textContent=b.dataset.del+' tolto.';}catch(err){$('#msg').textContent='Non tolto: '+err.message;}
+  });
+});
+}
+</script>
+</body>
+</html>

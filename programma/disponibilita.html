@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disponibilità – Gestionale cantina</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--ink:light-dark(#1b1a18,#ece8e2);--mute:light-dark(#625d55,#a39d94);--line:light-dark(#d9d4cc,#36312b);
+--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#12301d);--no:light-dark(#b91c1c,#f87171);--nobg:light-dark(#fee2e2,#3a1414);--warn:light-dark(#a16207,#facc15);--warnbg:light-dark(#fef3c7,#352a0b);--acc:#c8371e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:6px 0 4px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.seg{display:flex;background:var(--pan);border-radius:10px;padding:3px;border:1px solid var(--line)}
+.seg button{font:600 14px system-ui,sans-serif;border:0;background:none;color:var(--ink);min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:inherit;padding:0 10px;max-width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.kpi{background:var(--pan);border-radius:12px;padding:12px 14px;border-left:5px solid var(--c)}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+section{margin-bottom:22px}
+h2{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h2 small{font-weight:500;color:var(--mute);font-size:14px}
+.list{background:var(--pan);border-radius:12px;overflow:hidden}
+.it{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr);gap:4px 14px;padding:11px 14px;border-top:1px solid var(--line);align-items:start}
+.it:first-child{border-top:0}
+.code{font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.sub{display:block;color:var(--mute);font-size:13.5px}
+.where{display:flex;flex-wrap:wrap;gap:4px}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--okbg);color:var(--ok)}
+.pill.t{background:light-dark(#dbeafe,#14233d);color:light-dark(#1d4ed8,#93c5fd)}
+.pill.np{background:var(--nobg);color:var(--no)}
+.qty{text-align:right}.qty b{font-size:17px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:3px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.no{background:var(--nobg);color:var(--no)}.badge.w{background:var(--warnbg);color:var(--warn)}
+.empty{padding:14px;color:var(--mute)}
+details{background:var(--pan);border-radius:12px;padding:10px 14px}summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){.it{grid-template-columns:1fr auto}.it .where{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<main>
+<h1>Disponibilità</h1>
+<p class="meta" id="meta">Caricamento…</p>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Cosa confrontare">
+    <button type="button" id="m-agg" aria-pressed="true">Agli aggiornamenti</button>
+    <button type="button" id="m-live" aria-pressed="false">Adesso</button>
+  </div>
+  <select id="sel" aria-label="Aggiornamento"></select>
+</div>
+<div class="kpis" id="kpis"></div>
+<div id="out"></div>
+</main>
+<script src="../shared/vendor/firebase-app-compat.js"></script>
+<script src="../shared/vendor/firebase-auth-compat.js"></script>
+<script src="../shared/vendor/firebase-firestore-compat.js"></script>
+<script src="../shared/fb.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+const hl=n=>nf.format(n)+' hl';
+const when=s=>{try{return new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(s));}catch{return s;}};
+const wk=p=>{const [y,w]=String(p||'').split('-');return w?'sett. '+Number(w):'';};
+const actKey=v=>{const c=String(v??'').trim().toUpperCase().replace(/\s+/g,'');return /^\d/.test(c)?'ACT'+c:c;};
+const num=v=>{const m=String(v??'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;};
+const st={snaps:[],mode:'agg',idx:0,silos:null,tanks:null};
+
+function liveActs(){
+  const acts={};const add=(a,kind,item,q)=>{if(!a)return;const x=acts[a]||(acts[a]={hl:0,silos:[],tank:{n:0,hl:0}});x.hl+=q;if(kind==='s')x.silos.push(item);else{x.tank.n++;x.tank.hl+=q;}};
+  for(const s of st.silos||[]){if(!s.cod)continue;const q=num(s.qta);if(q>0)add(actKey(s.cod),'s',{n:s.n,tipo:s.tipo==='Fermentatore'?'F':'S',hl:q,np:(s.flags||[]).includes('np')},q);}
+  for(const t of st.tanks||[]){if(!t.articolo||t.stato==='svuotato')continue;const q=Number(t.hl)||0;if(q>0)add(actKey(t.articolo),'t',null,q);}
+  return acts;
+}
+function where(a){
+  if(!a||!a.hl)return '<span class="sub">Niente in silo né in tank</span>';
+  return '<div class="where">'+(a.silos||[]).map(s=>`<span class="pill${s.np?' np':''}" title="${s.np?'Segnato NON PRELEVARE':''}">${s.tipo==='F'?'Ferm.':'Silo'} ${esc(s.n)} · ${esc(hl(s.hl))}${s.np?' · NP':''}</span>`).join('')
+    +(a.tank&&a.tank.n?`<span class="pill t">${a.tank.n} tank · ${esc(hl(a.tank.hl))}</span>`:'')+'</div>';
+}
+function cover(a,need){
+  const have=a?a.hl:0,want=need?need.litri/100:0;
+  if(!want)return '';
+  if(have>=want)return '<span class="badge ok">basta</span>';
+  if(have>0)return `<span class="badge w">mancano ${esc(hl(want-have))}</span>`;
+  return '<span class="badge no">manca tutto</span>';
+}
+function item(act,a,need,extra){
+  return `<div class="it"><div><span class="code">${esc(act)}</span><span class="sub">${esc(need?.prodotto||'')}</span>${need?`<span class="sub">${esc(wk(need.periodo))} · ${esc((need.linee||[]).join(', '))} · ${need.righe} ${need.righe===1?'riga':'righe'}</span>`:''}</div>
+  ${where(a)}<div class="qty"><b>${a&&a.hl?esc(hl(a.hl)):'0 hl'}</b>${need?`<span class="sub">servono ${esc(hl(need.litri/100))}</span>`:''}${cover(a,need)}${extra||''}</div></div>`;
+}
+function block(title,note,rows,color){
+  return `<section><h2 style="color:${color}">${title} <small>${rows.length}</small></h2>${note?`<p class="meta">${note}</p>`:''}<div class="list">${rows.length?rows.join(''):'<div class="empty">Nessuno.</div>'}</div></section>`;
+}
+function render(){
+  const snaps=st.snaps;
+  if(!snaps.length){$('#meta').textContent='Nessun aggiornamento registrato ancora: la prima fotografia arriva al prossimo aggiornamento del programma.';$('#out').innerHTML='';return;}
+  let now,prev,needs,label;
+  if(st.mode==='live'){
+    if(!st.silos||!st.tanks){$('#out').innerHTML='<p class="meta">Lettura di silos e tank…</p>';return;}
+    now=liveActs();prev=snaps[0].acts||{};needs=snaps[0].needs||{};
+    label='Situazione di adesso rispetto all\'aggiornamento di '+when(snaps[0].at)+'.';
+  }else{
+    const s=snaps[st.idx];now=s.acts||{};prev=snaps[st.idx+1]?.acts;needs=s.needs||{};
+    label='Aggiornamento di '+when(s.at)+(prev?' confrontato con quello di '+when(snaps[st.idx+1].at)+'.':' (il primo registrato: niente da confrontare).');
+  }
+  $('#meta').textContent=label+' Fabbisogno: righe del programma dalla settimana corrente in avanti, non ancora fatte.';
+  const H=k=>(now[k]?.hl)||0,P=k=>prev?((prev[k]?.hl)||0):null;
+  const need=k=>needs[k],want=k=>need(k)?need(k).litri/100:0;
+  const keys=Object.keys(needs).sort((a,b)=>(needs[a].periodo||'').localeCompare(needs[b].periodo||'')||a.localeCompare(b,undefined,{numeric:true}));
+  const nuovi=prev?keys.filter(k=>H(k)>0&&!P(k)):[];
+  const cresciuti=prev?keys.filter(k=>P(k)>0&&H(k)>P(k)+0.01):[];
+  const finiti=prev?keys.filter(k=>P(k)>0&&!H(k)):[];
+  const mancanti=keys.filter(k=>!H(k));
+  const scarsi=keys.filter(k=>H(k)>0&&H(k)<want(k));
+  const ok=keys.filter(k=>H(k)>0&&H(k)>=want(k));
+  $('#kpis').innerHTML=[[nuovi.length,'diventati disponibili','var(--ok)'],[mancanti.length,'ancora mancanti','var(--no)'],[scarsi.length,'non bastano','var(--warn)'],[ok.length,'coperti','var(--ink)']]
+    .map(([n,t,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span></div>`).join('');
+  const plus=k=>P(k)!=null?`<span class="sub">prima ${esc(hl(P(k)))}</span>`:'';
+  let html=prev?block('Diventati disponibili','Prodotti del programma che prima non c\'erano né in silo né in tank.',nuovi.map(k=>item(k,now[k],need(k))),'var(--ok)'):'';
+  html+=block('Ancora mancanti','Da preparare: nel programma ma non presenti in silo né in tank.',mancanti.map(k=>item(k,now[k],need(k))),'var(--no)');
+  html+=block('Presenti ma non bastano','',scarsi.map(k=>item(k,now[k],need(k),plus(k))),'var(--warn)');
+  if(prev&&cresciuti.length)html+=block('Aumentati','',cresciuti.map(k=>item(k,now[k],need(k),plus(k))),'var(--ok)');
+  if(prev&&finiti.length)html+=block('Non più disponibili','Prima c\'erano, ora non risultano in silo né in tank.',finiti.map(k=>item(k,now[k],need(k),plus(k))),'var(--no)');
+  html+=`<details><summary>Coperti dal programma (${ok.length})</summary><div class="list" style="margin-top:8px">${ok.map(k=>item(k,now[k],need(k))).join('')||'<div class="empty">Nessuno.</div>'}</div></details>`;
+  $('#out').innerHTML=html;
+}
+function fillSel(){
+  $('#sel').innerHTML=st.snaps.map((s,i)=>`<option value="${i}">${esc(when(s.at))}${i===0?' (ultimo)':''}</option>`).join('');
+  $('#sel').value=String(st.idx);$('#sel').hidden=st.mode==='live';
+}
+function setMode(m){st.mode=m;$('#m-agg').setAttribute('aria-pressed',m==='agg');$('#m-live').setAttribute('aria-pressed',m==='live');fillSel();render();}
+$('#m-agg').onclick=()=>setMode('agg');$('#m-live').onclick=()=>setMode('live');
+$('#sel').onchange=e=>{st.idx=Number(e.target.value)||0;render();};
+gcAuth.ready.then(()=>{
+  const fs=gcAuth.fs;
+  fs.collection('disponibilita').orderBy('at','desc').limit(20).onSnapshot(s=>{st.snaps=s.docs.map(d=>d.data());if(st.idx>=st.snaps.length)st.idx=0;fillSel();render();},e=>{$('#meta').textContent='Non riesco a leggere gli aggiornamenti: '+e.message;});
+  fs.collection('s_silos').onSnapshot(s=>{st.silos=s.docs.map(d=>d.data());if(st.mode==='live')render();},()=>{});
+  fs.collection('t_tanks').onSnapshot(s=>{st.tanks=s.docs.map(d=>d.data());if(st.mode==='live')render();},()=>{});
+});
+}
+</script>
+</body>
+</html>

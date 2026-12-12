@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestionale cantina</title>
+<meta name="theme-color" content="#1b2430">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#211e1b);--ink:light-dark(#1b1a18,#ece8e2);--mute:light-dark(#625d55,#a39d94);--acc:#c8371e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:8px 0 6px}
+p.sub{color:var(--mute);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+a.app{display:block;background:var(--pan);border-radius:14px;padding:20px;text-decoration:none;color:inherit;border:1px solid #0000001a;min-height:120px}
+a.app:hover,a.app:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a.app b{display:block;font-size:22px;margin-bottom:4px}
+a.app span{color:var(--mute);font-size:15px}
+a.app.big{grid-column:1/-1;border-top:5px solid var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Gestionale cantina</h1>
+<p class="sub">Tre programmi indipendenti che leggono e scrivono gli stessi dati.</p>
+<div class="grid">
+  <a class="app big" href="programma/"><b>Programma di produzione</b><span>Righe delle linee per settimana, con la disponibilità di ogni ACT in silo e in tank.</span></a>
+  <a class="app" href="programma/disponibilita.html"><b>Disponibilità</b><span>Cosa è diventato disponibile a ogni aggiornamento del programma, dove e quanti hl.</span></a>
+  <a class="app" href="silos/"><b>Registro silos</b><span>Giacenza, giro di controllo e movimenti dei silos.</span></a>
+  <a class="app" href="tank/"><b>Registro tank</b><span>Tank in giacenza, carichi, rilevamenti e svuotamenti.</span></a>
+</div>
+</main>
+<script src="shared/vendor/firebase-app-compat.js"></script>
+<script src="shared/vendor/firebase-auth-compat.js"></script>
+<script src="shared/vendor/firebase-firestore-compat.js"></script>
+<script src="shared/fb.js"></script>
+</body>
+</html>
