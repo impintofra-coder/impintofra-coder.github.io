@@ -94,7 +94,7 @@ const digits=s=>s.replace(/[^0-9]/g,'');
   for(const s of await list('s_silos')){if(!s.cod)continue;const hl=num(s.qta);if(hl<=0)continue;
     add(actKey(s.cod),'silos',{n:s.n,tipo:s.tipo==='Fermentatore'?'F':'S',hl,np:(s.flags||[]).includes('np')},hl);}
   for(const t of await list('t_tanks')){if(!t.articolo||t.stato==='svuotato')continue;const hl=Number(t.hl)||0;if(hl<=0)continue;add(actKey(t.articolo),'tank',null,hl);}
-  const needs={};
+  const needs={},righe=[];
   if(program){
     const catalog=cur.catalogId?await getFile(cur.catalogId):null;
     if(catalog){
@@ -103,13 +103,15 @@ const digits=s=>s.replace(/[^0-9]/g,'');
       for(let r of Cantina.resolveAll(program,catalog)){
         if(!inWin(r,min)||r.completionStatus==='completed')continue;
         const o=ov.get(K(r.article));if(o)r={...r,act:o.act,status:'manual'};
-        if(!r.act||r.status==='conflict'||r.status==='missing')continue;
+        const ok=r.act&&r.status!=='conflict'&&r.status!=='missing',vol=Demand.volume(r);
+        righe.push({p:r.period,l:r.line,r:r.sourceRow||0,a:String(r.article||''),d:String(r.description||'').slice(0,70),o:String(r.order||''),act:ok?actKey(r.act):'',lt:vol.liters||0,pr:String(r.product||r.family||'').slice(0,50)});
+        if(!ok)continue;
         const k=actKey(r.act),v=Demand.volume(r),n=needs[k]||(needs[k]={righe:0,litri:0,periodo:r.period,linee:[],prodotto:String(r.product||r.family||'')});
         n.righe++;n.litri+=v.liters||0;if(r.period<n.periodo)n.periodo=r.period;if(!n.linee.includes(r.line))n.linee.push(r.line);
       }
     }
   }
-  await setDoc('disponibilita/'+digits(now),{at:now,source:'auto',programAt:program?program.importedAt||'':'',acts,needs});
-  out.availability={acts:Object.keys(acts).length,needs:Object.keys(needs).length};
+  await setDoc('disponibilita/'+digits(now),{at:now,source:'auto',programAt:program?program.importedAt||'':'',acts,needs,righe});
+  out.availability={acts:Object.keys(acts).length,needs:Object.keys(needs).length,righe:righe.length};
   console.log(JSON.stringify(out));
 })().catch(e=>{console.error('ERRORE: '+(e.message||e));process.exit(1);});
