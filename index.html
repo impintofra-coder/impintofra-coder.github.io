@@ -41,7 +41,9 @@
 <main>
   <div class="top">
     <div><h1>Gestionale cantina</h1><p id="today"></p></div>
+    <label class="hx-find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="hx-q" type="search" placeholder="Cerca un prodotto: codice o nome" aria-label="Cerca un prodotto in silos e tank" autocomplete="off"></label>
   </div>
+  <div class="hx-res" id="hx-res" hidden aria-live="polite"></div>
   <div class="lay">
     <section class="prep" aria-labelledby="h-prep">
       <header><h2 id="h-prep">Da preparare questa settimana</h2><p class="sub" id="prep-meta">Lettura dell'ultimo aggiornamento…</p><div class="sum" id="sum"></div></header>
@@ -55,11 +57,13 @@
       <a class="mod" href="programma/disponibilita.html"><svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 25a11 11 0 1 1 22 0"/><path d="M16 25l5-8"/></svg><div><b>Disponibilità</b><span class="sub" id="m-disp">Cosa c'è, cosa manca, a scalare</span></div><svg class="go" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></a>
     </nav>
   </div>
+  <section class="hx-turn" id="hx-turn" aria-label="Passaggio di turno"></section>
 </main>
 <script src="shared/vendor/firebase-app-compat.js"></script>
 <script src="shared/vendor/firebase-auth-compat.js"></script>
 <script src="shared/vendor/firebase-firestore-compat.js"></script>
 <script src="shared/fb.js?v=3"></script>
+<script src="shared/home-extra.js?v=4"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -72,9 +76,10 @@ const week=isoWeek(new Date());
 const day=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 $('#today').textContent=day.charAt(0).toUpperCase()+day.slice(1)+', settimana '+Number(week.split('-')[1]);
 const usable=a=>!a?0:Math.max(0,a.hl-(a.silos||[]).filter(s=>s.np).reduce((t,s)=>t+s.hl,0));
+let HX=null,needs=null;
 function render(snap){
   if(!snap){$('#prep-meta').textContent='Nessun aggiornamento registrato ancora.';return;}
-  const acts=snap.acts||{},rows=(snap.righe||[]).filter(r=>r.p===week&&r.act);
+  const acts=snap.acts||{},rows=(snap.righe||[]).filter(r=>r.p===week&&r.act);needs=new Set(rows.map(r=>r.act));if(HX)HX.setNeeds(needs);
   const need={};for(const r of rows){const n=need[r.act]||(need[r.act]={lt:0,righe:0,linee:new Set(),pr:r.pr});n.lt+=r.lt||0;n.righe++;n.linee.add(r.l);}
   const list=Object.entries(need).map(([k,n])=>({k,...n,want:n.lt/100,have:usable(acts[k])})).filter(x=>x.have<x.want-0.001)
     .sort((a,b)=>(a.have>0)-(b.have>0)||(b.want-b.have)-(a.want-a.have));
@@ -93,6 +98,7 @@ function render(snap){
 }
 gcAuth.ready.then(()=>{
   const fs=gcAuth.fs;
+  claude.use('db').then(d=>{HX=HomeExtra.mount({db:d,catalog:gcJSON('silos-prodotti'),findInput:$('#hx-q'),findOut:$('#hx-res'),turnOut:$('#hx-turn')});if(needs)HX.setNeeds(needs);});
   fs.collection('disponibilita').orderBy('at','desc').limit(1).onSnapshot(s=>render(s.docs[0]?.data()),e=>{$('#prep-meta').textContent='Aggiornamenti non leggibili: '+e.message;});
   fs.doc('stato/corrente').onSnapshot(s=>{const d=s.data();if(d&&d.importedAt)$('#m-prog').textContent='Aggiornato '+when(d.lastCheckAt||d.importedAt).replace(/^\w/,c=>c.toLowerCase());},()=>{});
 });

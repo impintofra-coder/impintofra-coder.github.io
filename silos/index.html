@@ -106,7 +106,8 @@ dialog[open]{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform
 .dlg{padding:22px;display:grid;gap:14px}
 #frm.giro .sec,#frm.giro .anb,#frm.giro #f-catl,#frm.giro fieldset.fixed,#frm.giro #f-notel,#frm.giro .hist,#frm.giro #f-mov,#frm.giro #f-del,#frm.giro #f-empty{display:none}
 #frm.giro .sec.st{display:block}
-#frm.giro #f-attl.noatt{display:none}.dlg h2{margin:0;font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#frm.giro #f-attl.noatt{display:none}
+#f-catl{display:none}.dlg h2{margin:0;font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chkl{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}.chkl input{width:20px;min-height:20px;accent-color:var(--pri)}
 .flags{display:flex;flex-wrap:wrap;gap:6px}.flags label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 13px;border-radius:999px;border:1.5px solid var(--ln);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}.flags input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.flags label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--pan)}.flags label:has([value=np]:checked){background:#e11d2e;border-color:#e11d2e;color:#fff}.flags label:has([value=prel]:checked){background:#00a650;border-color:#00a650;color:#fff}.flags label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .dh{display:flex;gap:12px;align-items:center}.dh h2{line-height:1.15}.dh .doc{margin:0}.x{margin-left:auto;flex:none;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--fill);font-size:22px;font-weight:500;line-height:1}
@@ -456,7 +457,7 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();if(!S.db)return
  const n=+$('#f-n').value;if(!n)return;if(!editing&&S.silos.has(n))return toast('Il silo '+n+' esiste già');
  const cod=norm($('#f-cod').value),att=$('#f-att').value.trim();
  if(isIgp(cod)&&!att&&$('#f-qta').value.trim()){$('#f-att').focus();return toast('ABM IGP: attestato CSQA obbligatorio')}
- const capv=$('#f-cap').value.trim();if(giroMode)$('#f-cat').value=editing&&(editing.cod||'')===cod?(editing.cat||guessCat(cod)):(cod?guessCat(cod):'altro');const v={n,tipo:$('#f-tipo').value,cap:/^\d+([.,]\d+)?$/.test(capv)?parseFloat(capv.replace(',','.')):null,sig:$('#f-sig').value.trim(),cod,nota:$('#f-nota').value.trim(),cat:$('#f-cat').value,qta:$('#f-qta').value.trim(),att,sorb:$('#f-sorb').value,acid:$('#f-acid').value.trim(),dens:$('#f-dens').value.trim(),note:$('#f-note').value.trim(),flags:[...$('#f-flags').querySelectorAll('input:checked')].map(i=>i.value),upd:today()};
+ const capv=$('#f-cap').value.trim();$('#f-cat').value=cod?guessCat(cod):'altro';const v={n,tipo:$('#f-tipo').value,cap:/^\d+([.,]\d+)?$/.test(capv)?parseFloat(capv.replace(',','.')):null,sig:$('#f-sig').value.trim(),cod,nota:$('#f-nota').value.trim(),cat:$('#f-cat').value,qta:$('#f-qta').value.trim(),att,sorb:$('#f-sorb').value,acid:$('#f-acid').value.trim(),dens:$('#f-dens').value.trim(),note:$('#f-note').value.trim(),flags:[...$('#f-flags').querySelectorAll('input:checked')].map(i=>i.value),upd:today()};
  const old=editing;v.anaD=old&&(old.acid||'')===v.acid&&(old.dens||'')===v.dens?(old.anaD||''):(v.acid||v.dens?today():'');{const o=old||{},ch=old?[]:[{f:'silo',da:'',a:'nuovo silo'}];
   for(const k of['cod','qta','att','acid','dens','nota','sig','sorb','cap','tipo','note'])ch.push({f:k,da:o[k]??'',a:v[k]??''});ch.push({f:'cat',da:old?CM[o.cat]?.[1]:'',a:CM[v.cat]?.[1]},{f:'flags',da:flTxt(o.flags),a:flTxt(v.flags)});logMov(n,ch,'scheda')}
  v.hist=old&&(old.cod||'')!==cod?histPush(old,today()):(old?.hist||[]);
