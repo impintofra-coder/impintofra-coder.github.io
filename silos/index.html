@@ -103,7 +103,10 @@ table{width:100%;border-collapse:collapse;background:var(--pan)}th,td{padding:10
 tr.click{cursor:pointer}tr.click:hover td{background:var(--fill)}.chgd td{background:light-dark(#fff6dc,#33290f)}
 dialog{border:0;border-radius:22px;background:var(--pan);color:var(--ink);padding:0;width:min(580px,95vw);max-height:90vh;box-shadow:0 24px 60px #0000004d}dialog::backdrop{background:#17121acc;backdrop-filter:blur(3px)}
 dialog[open]{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
-.dlg{padding:22px;display:grid;gap:14px}.dlg h2{margin:0;font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg{padding:22px;display:grid;gap:14px}
+#frm.giro .sec,#frm.giro .anb,#frm.giro #f-catl,#frm.giro fieldset.fixed,#frm.giro #f-notel,#frm.giro .hist,#frm.giro #f-mov,#frm.giro #f-del,#frm.giro #f-empty{display:none}
+#frm.giro .sec.st{display:block}
+#frm.giro #f-attl.noatt{display:none}.dlg h2{margin:0;font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chkl{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}.chkl input{width:20px;min-height:20px;accent-color:var(--pri)}
 .flags{display:flex;flex-wrap:wrap;gap:6px}.flags label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 13px;border-radius:999px;border:1.5px solid var(--ln);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}.flags input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.flags label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--pan)}.flags label:has([value=np]:checked){background:#e11d2e;border-color:#e11d2e;color:#fff}.flags label:has([value=prel]:checked){background:#00a650;border-color:#00a650;color:#fff}.flags label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .dh{display:flex;gap:12px;align-items:center}.dh h2{line-height:1.15}.dh .doc{margin:0}.x{margin-left:auto;flex:none;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--fill);font-size:22px;font-weight:500;line-height:1}
@@ -208,16 +211,16 @@ dialog[open]{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform
   <div class="two"><label><span>Quantità presente</span><input id="f-qta" inputmode="decimal"></label><label id="f-attl"><span>Attestato CSQA</span><input id="f-att" inputmode="numeric"></label></div>
   <div class="sec">Analisi</div>
   <div class="anb"><div class="two"><label><span>Acidità (%)</span><input id="f-acid" inputmode="decimal" placeholder="es. 6,0"></label><label><span>Densità (g/ml)</span><input id="f-dens" inputmode="decimal" placeholder="es. 1,115"></label></div><p class="doc" id="f-anad"></p></div>
-  <div class="sec">Stato del silo</div>
+  <div class="sec st">Stato del prodotto</div>
   <div class="flags" id="f-flags"></div>
-  <label><span>Gruppo aceto (colore)</span><select id="f-cat"></select></label>
+  <label id="f-catl"><span>Gruppo aceto (colore)</span><select id="f-cat"></select></label>
   <fieldset class="fixed"><legend><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Dati fissi del foglio di stampa</legend>
    <div class="two"><label><span>N. silo</span><input id="f-n" type="number" min="1" required></label><label><span>Tipo</span><select id="f-tipo"><option>Silo</option><option>Fermentatore</option><option>Tank</option></select></label></div>
    <div class="two"><label><span>Capienza nominale (hl)</span><input id="f-cap" inputmode="numeric"></label><label><span>N. sigillo</span><input id="f-sig"></label></div>
    <label><span>Acido sorbico</span><select id="f-sorb"><option value=""></option><option>SI</option><option>NO</option></select></label>
    <p class="doc">Chiusura silo e integrità sigillo escono sempre OK.</p>
   </fieldset>
-  <label><span>Note interne</span><textarea id="f-note" rows="2"></textarea></label>
+  <label id="f-notel"><span>Note interne</span><textarea id="f-note" rows="2"></textarea></label>
   <div class="hist" id="f-hist"></div>
   <button type="button" class="chip" id="f-mov" style="justify-self:start">Vedi tutti i movimenti di questo silo</button>
   <div class="acts"><button type="button" class="del" id="f-del">Elimina silo</button><button type="button" id="f-empty">Svuota</button><button type="button" id="f-x">Annulla</button><button class="pri">Salva</button></div>
@@ -350,7 +353,7 @@ $('#rows').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const i=e.ta
  i.blur();setTimeout(()=>confirmRow(n,true),0)});
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled&&b.dataset.a!=='info')return;const n=+b.closest('.row').dataset.n,a=b.dataset.a;
  if(a==='ok')confirmRow(n,false);else if(a==='np'||a==='prel'){const r=rowOf(S.silos.get(n));setRow(n,{pr:r.pr===a?'':a})}
- else if(a==='att')openAtt(n);else if(a==='addp')openProd(rowOf(S.silos.get(n)).cod,n);else if(a==='info')openDlg(n)});
+ else if(a==='att')openAtt(n);else if(a==='addp')openProd(rowOf(S.silos.get(n)).cod,n);else if(a==='info')openDlg(n,true)});
 $('#close').onclick=async()=>{if(!S.check)return;const b=$('#close');
  if(S.check.chiuso){S.check={...S.check,chiuso:false};renderGiro();logMov(null,[{f:'giro',da:'chiuso',a:'riaperto'}],'giro',{giro:S.date});return wq('c'+S.date,()=>S.db.doc('checks/'+S.date).update({chiuso:false}))}
  const op=$('#oper').value.trim();if(!op){$('#oper').focus();return toast("Inserisci l'operatore prima di chiudere")}
@@ -431,8 +434,9 @@ $('#legend').innerHTML='<b>Legenda</b>'+[['prel','Prelevare'],['np','Non preleva
 $('#f-cat').innerHTML=$('#p-cat').innerHTML;
 $('#f-flags').innerHTML=FLAGS.map(f=>`<label><input type="checkbox" value="${f[0]}"> ${esc(f[1])}</label>`).join('');
 let editing=null;
-const descUpd=()=>{const c=$('#f-cod').value,p=prodOf(c);$('#f-desc').innerHTML=!c?'':p?esc(p.desc)+' <span class="pic">'+picHtml(c)+'</span>':'<span class="bad">Codice non presente in anagrafica</span> <button type="button" id="f-addp" class="chip">Aggiungi prodotto</button>';$('#f-attl').querySelector('span').innerHTML='Attestato CSQA'+(isIgp(c)?' <b class="bad">*</b>':' (non richiesto)')};
-function openDlg(n){if(S.ro)return toast('Sola lettura');const s=n!=null?S.silos.get(n):null;editing=s;
+const descUpd=()=>{const c=$('#f-cod').value,p=prodOf(c);$('#f-desc').innerHTML=!c?'':p?esc(p.desc)+' <span class="pic">'+picHtml(c)+'</span>':'<span class="bad">Codice non presente in anagrafica</span> <button type="button" id="f-addp" class="chip">Aggiungi prodotto</button>';$('#f-attl').querySelector('span').innerHTML='Attestato CSQA'+(isIgp(c)?' <b class="bad">*</b>':' (non richiesto)');$('#f-attl').classList.toggle('noatt',!isIgp(c))};
+let giroMode=false;
+function openDlg(n,fromGiro){if(S.ro)return toast('Sola lettura');const s=n!=null?S.silos.get(n):null;editing=s;giroMode=!!(fromGiro&&s);$('#frm').classList.toggle('giro',giroMode);
  $('#dt').textContent=s?(s.tipo==='Fermentatore'?'Fermentatore ':'Silo ')+s.n:'Nuovo silo';$('#dsn').textContent=s?s.n:'+';$('#dsn').style.setProperty('--c',s?.cod?(CM[s.cat]||CM.altro)[2]:'#d5dce2');$('#dsub').textContent=s?[s.cap?'capienza '+s.cap+' hl':'',s.upd?'aggiornato il '+fmtD(s.upd):''].filter(Boolean).join(' · '):'Compila i dati del nuovo silo';$('#f-n').value=s?s.n:(Math.max(0,...S.silos.keys())+1);$('#f-n').disabled=!!s;
  $('#f-tipo').value=s?.tipo||'Silo';$('#f-cap').value=s?.cap??'';$('#f-sig').value=s?.sig||'';$('#f-cod').value=s?.cod||'';$('#f-nota').value=s?.nota||'';$('#f-cat').value=s?.cat||'altro';$('#f-qta').value=s?.qta||'';$('#f-att').value=s?.att||'';$('#f-sorb').value=s?.sorb||'';$('#f-acid').value=s?.acid||'';$('#f-dens').value=s?.dens||'';$('#f-anad').textContent=s?.anaD?'Valori aggiornati il '+fmtD(s.anaD):'Acidità e densità del prodotto contenuto.';$('#f-note').value=s?.note||'';
  for(const i of $('#f-flags').querySelectorAll('input'))i.checked=(s?.flags||[]).includes(i.value);
@@ -452,7 +456,7 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();if(!S.db)return
  const n=+$('#f-n').value;if(!n)return;if(!editing&&S.silos.has(n))return toast('Il silo '+n+' esiste già');
  const cod=norm($('#f-cod').value),att=$('#f-att').value.trim();
  if(isIgp(cod)&&!att&&$('#f-qta').value.trim()){$('#f-att').focus();return toast('ABM IGP: attestato CSQA obbligatorio')}
- const capv=$('#f-cap').value.trim();const v={n,tipo:$('#f-tipo').value,cap:/^\d+([.,]\d+)?$/.test(capv)?parseFloat(capv.replace(',','.')):null,sig:$('#f-sig').value.trim(),cod,nota:$('#f-nota').value.trim(),cat:$('#f-cat').value,qta:$('#f-qta').value.trim(),att,sorb:$('#f-sorb').value,acid:$('#f-acid').value.trim(),dens:$('#f-dens').value.trim(),note:$('#f-note').value.trim(),flags:[...$('#f-flags').querySelectorAll('input:checked')].map(i=>i.value),upd:today()};
+ const capv=$('#f-cap').value.trim();if(giroMode)$('#f-cat').value=editing&&(editing.cod||'')===cod?(editing.cat||guessCat(cod)):(cod?guessCat(cod):'altro');const v={n,tipo:$('#f-tipo').value,cap:/^\d+([.,]\d+)?$/.test(capv)?parseFloat(capv.replace(',','.')):null,sig:$('#f-sig').value.trim(),cod,nota:$('#f-nota').value.trim(),cat:$('#f-cat').value,qta:$('#f-qta').value.trim(),att,sorb:$('#f-sorb').value,acid:$('#f-acid').value.trim(),dens:$('#f-dens').value.trim(),note:$('#f-note').value.trim(),flags:[...$('#f-flags').querySelectorAll('input:checked')].map(i=>i.value),upd:today()};
  const old=editing;v.anaD=old&&(old.acid||'')===v.acid&&(old.dens||'')===v.dens?(old.anaD||''):(v.acid||v.dens?today():'');{const o=old||{},ch=old?[]:[{f:'silo',da:'',a:'nuovo silo'}];
   for(const k of['cod','qta','att','acid','dens','nota','sig','sorb','cap','tipo','note'])ch.push({f:k,da:o[k]??'',a:v[k]??''});ch.push({f:'cat',da:old?CM[o.cat]?.[1]:'',a:CM[v.cat]?.[1]},{f:'flags',da:flTxt(o.flags),a:flTxt(v.flags)});logMov(n,ch,'scheda')}
  v.hist=old&&(old.cod||'')!==cod?histPush(old,today()):(old?.hist||[]);
