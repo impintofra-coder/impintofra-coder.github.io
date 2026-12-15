@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stampa foglio silos</title>
+<style>
+:root{color-scheme:light;--bg:#2e1c14;--ink:#f1e9e2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#eef0ed;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2e1c14}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--bg);color:var(--ink)}
+header b{font-size:17px;margin-right:auto}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#f1e9e2;color:#2e1c14}
+button.sec{background:#ffffff26;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#msg{padding:24px 16px;max-width:60ch}
+iframe{display:block;width:100%;height:calc(100% - 64px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<header><b id="tt">Foglio silos</b><button type="button" id="pr" disabled>Stampa</button><button type="button" id="dl" class="sec" disabled>Scarica PDF</button></header>
+<p id="msg">Preparo il foglio…</p>
+<iframe id="fr" title="Foglio silos" hidden></iframe>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script>
+{
+/* Il gestionale passa i dati del foglio dopo il # dell'indirizzo: quella parte non lascia mai il browser.
+   Formato: #z=<base64url di JSON compresso deflate-raw> oppure #j=<base64url di JSON>. */
+const $=s=>document.querySelector(s);
+const msg=t=>{$('#msg').textContent=t;$('#msg').hidden=!t;};
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+async function readData(){
+  let h=location.hash.slice(1);
+  if(h){try{sessionStorage.setItem('stampa-silos',h);}catch(e){}history.replaceState(null,'',location.pathname);}
+  else{try{h=sessionStorage.getItem('stampa-silos')||'';}catch(e){}}
+  if(!h)throw Error('Nessun foglio da stampare: apri questa pagina dal pulsante «Stampa foglio» del registro silos.');
+  const [k,v]=[h.slice(0,1),h.slice(2)];let bytes=b64(v);
+  if(k==='z'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const IMG={};
+async function img(k){if(IMG[k])return IMG[k];const r=await fetch('../silos/img/'+k+'.png');if(!r.ok)throw Error('Immagine '+k+' non trovata');const b=await r.blob();
+  const url=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b);});const im=new Image();im.src=url;await im.decode();return IMG[k]={url,ar:im.naturalWidth/im.naturalHeight};}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+/* stesso foglio MH-SP08P01_M01 del registro silos. Riga: [n, capacità, testo, triangolo, [immagini], colore, sigillo, attestato, quantità, sorbico] */
+async function draw(P){
+  const {jsPDF}=window.jspdf;const I={};for(const k of['logo','bio','np','prel'])I[k]=await img(k);
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const X=7,W=283;let y=6;doc.setLineWidth(.2);doc.setDrawColor(0);doc.setTextColor(0);
+  const T=(t,x,yy,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||6);doc.text(String(t??''),x,yy,{align:o.a||'left',baseline:'middle',maxWidth:o.w});};
+  const box=(x,yy,w,h,fill)=>{if(fill){doc.setFillColor(...rgb(fill));doc.rect(x,yy,w,h,'FD');}else doc.rect(x,yy,w,h);};
+  const tri=(x,yy,s)=>{doc.setFillColor(0);doc.triangle(x,yy+s*.45,x+s,yy+s*.45,x+s/2,yy-s*.45,'F');};
+  const pic=(k,x,yy,h)=>{const w=h*I[k].ar;doc.addImage(I[k].url,'PNG',x,yy-h/2,w,h);return w;};
+  box(X,y,34,22);pic('logo',X+3,y+11,13);box(X+34,y,196,14);T('FOOD DEFENSE CHECK LIST',X+132,y+4.5,{b:1,s:10,a:'center'});T('CONTROLLO GIACENZE E SIGILLI SU SILOS / CHECKING PRODUCT STOCKS AND SEALS ON SILOS',X+132,y+9.5,{b:1,s:9,a:'center'});
+  box(X+230,y,47,14);T('MH-SP08P01_M01',X+253.5,y+7,{b:1,s:9,a:'center'});
+  box(X+34,y+14,30,8);T('DATA',X+49,y+18,{b:1,s:9,a:'center'});box(X+64,y+14,60,8);T(P.d,X+94,y+18,{b:1,s:10,a:'center'});
+  box(X+124,y+14,40,8);T('OPERATORE',X+144,y+18,{b:1,s:9,a:'center'});box(X+164,y+14,66,8);T(P.o,X+197,y+18,{b:1,s:10,a:'center'});
+  box(X+230,y+14,47,8);T('Ed.1 rev.1 del 20/01/2023',X+253.5,y+18,{s:8,a:'center'});y+=22;
+  box(X,y,W,7);let lx=X+6;const ly=y+3.5;doc.setFontSize(7);doc.setFont('helvetica','normal');
+  const LT=t=>{T(t,lx,ly,{s:7});lx+=doc.getTextWidth(t)+1.2;};tri(lx,ly,2.4);lx+=3.6;LT('=  IN LAVORAZIONE ;   <  =  LINEA IN PRODUZIONE ;   >  =  SCARICO IN CORSO ;   #  =  IN FILTRAZIONE');
+  lx+=8;lx+=pic('bio',lx,ly,4.5)+1.5;LT('= BIOLOGICO');lx+=8;lx+=pic('np',lx,ly,4.5)+1.5;LT('= NON PRELEVARE');lx+=8;LT('PRELEVARE =');pic('prel',lx,ly,4.5);y+=7;
+  const U=[6.6,6.6,61,14,7.2,12.5,7.2,6.2,7.8],k=W/(U.reduce((a,b)=>a+b)*2+2.2),CW=U.map(u=>u*k),SW=CW.reduce((a,b)=>a+b),GAP=W-2*SW;
+  const H=["N. SILO","CAPACITA' NOMINALE","DESCRIZIONE PRODOTTO / ACT","N. SIGILLO","ATT.","QUANTITA' PRESENTE","ACIDO SORBICO","CHIUSURA SILO","INTEGRITA' SIGILLO"];
+  const L=P.L,R=P.R,nr=Math.max(L.length,R.length,1),hh=10,rh=Math.min(4.2,(210-5-y-hh-2-5.5)/nr),fs=Math.min(7,rh*2);
+  const side=(list,x0)=>{let x=x0;H.forEach((h,i)=>{box(x,y,CW[i],hh,'#e2efda');doc.setFont('helvetica','bold');doc.setFontSize(5.6);const ln=doc.splitTextToSize(h,CW[i]-1);ln.forEach((t,j)=>doc.text(t,x+CW[i]/2,y+hh/2+(j-(ln.length-1)/2)*2.3,{align:'center',baseline:'middle'}));x+=CW[i];});
+    for(let r=0;r<nr;r++){const s=list[r],yy=y+hh+r*rh,cy=yy+rh/2;let x=x0;if(!s){CW.forEach(w=>{box(x,yy,w,rh);x+=w;});continue;}
+      const [n,cap,txt,tr,ks,fill,sig,att,qta,sorb]=s;const cells=[n,cap,'',sig,att,qta,sorb,'OK','OK'];
+      cells.forEach((v,i)=>{box(x,yy,CW[i],rh,i===2&&fill?fill:null);
+        if(i===2){let tx=x+1;if(tr){tri(tx,cy,1.8);tx+=2.6;}let ix=x+CW[i]-1;
+          for(const kk of (ks||[]).slice().reverse()){if(!I[kk])continue;const w=(rh-.6)*I[kk].ar;ix-=w;pic(kk,ix,cy,rh-.6);ix-=.6;}
+          doc.setFont('helvetica','bold');doc.setFontSize(fs);let t=String(txt||'');while(t&&doc.getTextWidth(t)>ix-tx-.5)t=t.slice(0,-1);doc.text(t,tx,cy,{baseline:'middle'});}
+        else T(v,x+CW[i]/2,cy,{s:fs,b:i===0,a:'center',w:CW[i]-.6});x+=CW[i];});}};
+  side(L,X);side(R,X+SW+GAP);y+=hh+nr*rh+2;
+  const lw=26;(P.lg||[]).forEach(([c,l],i)=>{box(X+i*lw,y,lw,5.5,c);T(l,X+i*lw+lw/2,y+2.75,{b:1,s:6.3,a:'center'});});
+  const n=(P.lg||[]).length;T('#1 FILTRO INTERNO',X+n*lw+8,y+2.5,{b:1,s:6.5});T('#2 FILTRO ESTERNO',X+n*lw+42,y+2.5,{b:1,s:6.5});
+  return doc;
+}
+(async()=>{
+  try{
+    if(!window.jspdf)throw Error('Libreria PDF non caricata: controlla la connessione e ricarica.');
+    const P=await readData();if(P.v!==1)throw Error('Versione del foglio non riconosciuta: aggiorna il gestionale.');
+    const name='MH-SP08P01_M01_'+(P.f||'foglio')+'.pdf';$('#tt').textContent='Foglio silos del '+P.d;document.title='Foglio silos '+P.d;
+    const doc=await draw(P);const blob=doc.output('blob'),url=URL.createObjectURL(blob);
+    const fr=$('#fr');fr.hidden=false;msg('');
+    const pr=()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){window.open(url,'_blank');}};
+    fr.onload=()=>{$('#pr').disabled=false;setTimeout(pr,400);};fr.src=url;
+    $('#pr').onclick=pr;$('#dl').disabled=false;$('#dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();};
+  }catch(e){msg(e.message||String(e));}
+})();
+}
+</script>
+</body>
+</html>
