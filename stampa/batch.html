@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foglio batch</title>
+<style>
+@page{size:A4 landscape;margin:9mm}
+*{box-sizing:border-box}
+body{margin:0;background:#eef0ed;color:#1d1410;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#2e1c14;color:#f1e9e2}
+header b{font-size:17px;margin-right:auto}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#f1e9e2;color:#2e1c14}
+main{background:#fff;max-width:1400px;margin:16px auto;padding:22px 26px}
+#msg{padding:24px 16px}
+.top{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid #1d1410;padding-bottom:10px}
+.top img{height:46px}
+.top h1{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0;color:#555}
+.top .code{font-size:30px;font-weight:800;line-height:1.1}
+.top .d{color:#444}
+.top .meta{margin-left:auto;text-align:right;font-size:13px}
+.top .meta b{font-size:20px;display:block}
+.st{display:inline-block;margin-top:6px;padding:2px 8px;border:1.5px solid;border-radius:4px;font-weight:700;font-size:12px}
+.st.no{color:#8a5a00}.st.ok{color:#1f6b33}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{border:1px solid #bdb3ac;padding:5px 6px;text-align:left;vertical-align:middle}
+th{background:#f1ece8;font-weight:600;font-size:12px}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.q{font-weight:800;font-size:15px}
+td.w{min-width:90px}
+tr{break-inside:avoid}
+.desc{color:#555;font-size:11.5px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:12px;border:1px solid #bdb3ac}
+.res>div{padding:7px 10px;border-right:1px solid #bdb3ac}.res>div:last-child{border-right:0}
+.res span{display:block;font-size:11.5px;color:#555}.res .line{display:inline-block;min-width:80px}.res b{font-size:17px}
+.line{border-bottom:1px solid #1d1410;display:inline-block;min-width:110px;height:18px}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:22px;font-size:12.5px}
+.sig div{border-top:1px solid #1d1410;padding-top:4px}
+.n{margin-top:10px;font-size:12.5px}
+@media print{body{background:#fff}header{display:none}main{margin:0;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><b id="tt">Foglio batch</b><button type="button" id="pr" disabled>Stampa</button></header>
+<p id="msg">Preparo il foglio…</p>
+<main id="out" hidden></main>
+<script>
+{
+/* Foglio batch del ricettario. I dati arrivano dopo il # dell'indirizzo, che il browser non invia al sito.
+   #z=<base64url di JSON compresso deflate-raw> oppure #j=<base64url di JSON>
+   JSON: {v:1, code, d, hl, tot, dt, a, r, ra, rr, free, s:0|1 (salvato), op, n,
+          L:[[fase, codice, descrizione, ruolo, acidità, densità, lotto, quantità, UM, kg]]} */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fin=v=>v!=null&&isFinite(v);
+const nf=(v,d)=>fin(v)?(+v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const qf=v=>fin(v)?(+v).toLocaleString('it-IT',{maximumFractionDigits:Math.abs(v)>=100?0:Math.abs(v)>=1?2:3}):'–';
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+async function readData(){
+  let h=location.hash.slice(1);
+  if(h){try{sessionStorage.setItem('stampa-batch',h);}catch(e){}history.replaceState(null,'',location.pathname);}
+  else{try{h=sessionStorage.getItem('stampa-batch')||'';}catch(e){}}
+  if(!h)throw Error('Nessun batch da stampare: apri questa pagina dal pulsante «Stampa» del ricettario.');
+  let bytes=b64(h.slice(2));
+  if(h[0]==='z'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const rg=(R,d)=>R?nf(R[0],d)+' – '+nf(R[1],d):'non definito';
+(async()=>{
+  try{
+    const P=await readData();if(P.v!==1)throw Error('Versione del foglio non riconosciuta: aggiorna il ricettario.');
+    const t='Batch '+P.code+' · '+nf(P.hl,P.hl%1?1:0)+' hL';$('#tt').textContent=t;document.title=t;
+    const dt=new Date(P.dt||Date.now()).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+    $('#out').innerHTML=`<div class="top"><img src="../silos/img/logo.png" alt="" onerror="this.remove()"><div><h1>Foglio batch di produzione</h1><div class="code">${esc(P.code)}</div>${P.d?`<div class="d">${esc(P.d)}</div>`:''}
+      <span class="st ${P.s?'ok':'no'}">${P.s?'Registrato nello storico produzioni':'Solo stampa: batch non registrato'}</span>${P.free?' <span class="st no">Senza ricetta</span>':''}</div>
+      <div class="meta"><b>${nf(P.hl,P.hl%1?1:0)} hL</b>da realizzare<br>Stampato il ${esc(dt)}<br>Operatore: ${P.op?esc(P.op):'<span class="line"></span>'}</div></div>
+    <table><thead><tr><th>Fase</th><th>Materia prima</th><th>Ruolo</th><th class="r">Acidità %</th><th class="r">Densità</th><th>Lotto</th><th class="r">Quantità</th><th>UM</th><th class="r">kg</th><th>Silo / Tank</th><th>Quantità reale</th><th>Firma</th></tr></thead><tbody>
+    ${(P.L||[]).map(l=>`<tr><td>${esc(l[0])}</td><td><b>${esc(l[1])}</b><div class="desc">${esc(l[2])}</div></td><td>${esc(l[3])}</td><td class="r">${nf(l[4],2)}</td><td class="r">${nf(l[5],4)}</td><td>${esc(l[6])}</td><td class="r q">${qf(l[7])}</td><td>${esc(l[8])}</td><td class="r">${qf(l[9])}</td><td class="w"></td><td class="w"></td><td class="w"></td></tr>`).join('')}
+    </tbody></table>
+    <div class="res"><div><span>Totale liquidi</span><b>${nf(P.tot,P.tot%1?2:0)} hL</b></div><div><span>Acidità calcolata · range</span><b>${nf(P.a,2)} %</b> · ${rg(P.ra,2)}</div><div><span>Densità calcolata · range</span><b>${nf(P.r,3)}</b> · ${rg(P.rr,4)}</div><div><span>Acidità / densità misurate</span><span class="line"></span> / <span class="line"></span></div></div>
+    ${P.n?`<p class="n"><b>Note:</b> ${esc(P.n)}</p>`:''}
+    <div class="sig"><div>Preparato da</div><div>Controllato da</div><div>Data e ora fine</div></div>`;
+    $('#out').hidden=false;$('#msg').hidden=true;$('#pr').disabled=false;$('#pr').onclick=()=>window.print();
+    const go=()=>setTimeout(()=>window.print(),300),im=$('#out img');
+    if(im&&!im.complete){im.onload=im.onerror=go}else go();
+  }catch(e){$('#msg').textContent=e.message||String(e);}
+})();
+}
+</script>
+</body>
+</html>
