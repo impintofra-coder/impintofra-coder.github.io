@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stampa elenco</title>
+<style>
+@page{size:A4 landscape;margin:10mm}
+*{box-sizing:border-box}
+body{margin:0;background:#eef0ed;color:#1d1410;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#2e1c14;color:#f1e9e2}
+header b{font-size:17px;margin-right:auto}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#f1e9e2;color:#2e1c14}
+main{background:#fff;max-width:1400px;margin:16px auto;padding:22px 26px}
+h1{font-size:22px;margin:0 0 2px}
+.s{color:#555;margin:0 0 14px}
+#msg{padding:24px 16px}
+section{break-inside:auto;margin-top:14px}
+h2{display:flex;gap:12px;align-items:baseline;font-size:16px;margin:0;padding:6px 8px;background:#f1ece8;border:1px solid #cfc6c0;border-bottom:0;break-after:avoid}
+h2 span{font-weight:500;color:#555;font-size:13px}
+h2 em{margin-left:auto;font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid #cfc6c0;padding:3px 6px;text-align:left;vertical-align:top}
+th{background:#faf7f5;font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr{break-inside:avoid}
+.n{color:#555;font-size:12px;margin-top:14px}
+@media print{body{background:#fff}header{display:none}main{margin:0;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><b id="tt">Elenco</b><button type="button" id="pr" disabled>Stampa</button></header>
+<p id="msg">Preparo l'elenco…</p>
+<main id="out" hidden></main>
+<script>
+{
+/* Stampa di un elenco del gestionale cantina. I dati arrivano dopo il # dell'indirizzo, che il browser non invia al sito.
+   #z=<base64url di JSON compresso deflate-raw> oppure #j=<base64url di JSON>
+   JSON: {v:1, t:titolo, s:sottotitolo, c:[colonne], a:[allineamenti 'r'|''], g:[{h:titolo, d:dettaglio, x:totale, r:[[celle]]}], n:nota} */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+async function readData(){
+  let h=location.hash.slice(1);
+  if(h){try{sessionStorage.setItem('stampa-lista',h);}catch(e){}history.replaceState(null,'',location.pathname);}
+  else{try{h=sessionStorage.getItem('stampa-lista')||'';}catch(e){}}
+  if(!h)throw Error('Nessun elenco da stampare: apri questa pagina dal pulsante «Stampa» del gestionale.');
+  let bytes=b64(h.slice(2));
+  if(h[0]==='z'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+(async()=>{
+  try{
+    const P=await readData();if(P.v!==1)throw Error('Versione dell\'elenco non riconosciuta: aggiorna il gestionale.');
+    const A=P.a||[],th=(P.c||[]).map((c,i)=>`<th class="${A[i]||''}">${esc(c)}</th>`).join('');
+    $('#tt').textContent=P.t||'Elenco';document.title=P.t||'Elenco';
+    $('#out').innerHTML=`<h1>${esc(P.t)}</h1>${P.s?`<p class="s">${esc(P.s)}</p>`:''}`+(P.g||[]).map(g=>`<section><h2>${esc(g.h)}${g.d?` <span>${esc(g.d)}</span>`:''}${g.x?`<em>${esc(g.x)}</em>`:''}</h2><table><thead><tr>${th}</tr></thead><tbody>${(g.r||[]).map(r=>`<tr>${r.map((v,i)=>`<td class="${A[i]||''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`).join('')+(P.n?`<p class="n">${esc(P.n)}</p>`:'');
+    $('#out').hidden=false;$('#msg').hidden=true;$('#pr').disabled=false;$('#pr').onclick=()=>window.print();
+    setTimeout(()=>window.print(),300);
+  }catch(e){$('#msg').textContent=e.message||String(e);}
+})();
+}
+</script>
+</body>
+</html>
