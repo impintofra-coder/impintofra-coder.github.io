@@ -59,15 +59,16 @@ const p2=n=>String(n).padStart(2,'0');
     const L=P.L||[];if(L.length>12)throw Error('Il Batch Record ha al massimo 12 fasi: questo batch ne ha '+L.length+'.');
     const n=L.length>10?12:10,B=BOX[n],d=new Date(P.dt||Date.now());
     const day=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);
-    const cell=(ref,txt,cls)=>{const b=B[ref];return b?`<i class="${cls||''}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]-b[0]}%;height:${b[3]-b[1]}%">${esc(txt)}</i>`:''};
+    const cell=(ref,txt,cls)=>{const b=B[ref];return b?`<i class="${cls||''}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]-b[0]}%;height:${b[3]-b[1]}%"><span>${esc(txt)}</span></i>`:''};
     let h=cell('F1',day+' '+d.getHours()+':'+p2(d.getMinutes()),'big')+cell('E3',qf(P.hl),'q')+cell('B4',P.code,'big fit')+cell('I4',day,'fit');
     for(let i=0;i<n;i++){const r=6+i,l=L[i];
       h+=cell('A'+r,l&&fin(l[0])?l[0]:(i+1)*10);
       if(l){h+=cell('C'+r,l[1],'c fit')+cell('D'+r,l[2],String(l[2]||'').length>44?'d sm':'d')+cell('E'+r,qf(l[7]),'q')+cell('H'+r,l[8])+cell('I'+r,l[10]||'','q fit')}}
     const pg=$('#pg');pg.style.backgroundImage='url(batch-record-'+n+'.svg)';pg.innerHTML=h;
-    for(const e of pg.querySelectorAll('i.fit')){let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>5){f-=.5;e.style.fontSize=f+'px'}}
     const t='Batch Record '+P.code+' · '+qf(P.hl)+' hL';$('#tt').textContent=t;document.title=t;
-    $('#out').hidden=false;$('#msg').hidden=true;$('#pr').disabled=false;$('#pr').onclick=()=>window.print();
+    $('#out').hidden=false;$('#msg').hidden=true;
+    for(const e of pg.querySelectorAll('i.fit')){const sp=e.firstChild,max=e.clientWidth*0.9;let f=parseFloat(getComputedStyle(e).fontSize);while(sp.offsetWidth>max&&f>8.5){f-=.25;e.style.fontSize=f+'px'}if(sp.offsetWidth>max){e.style.whiteSpace='normal';e.style.overflowWrap='anywhere';sp.innerHTML=sp.innerHTML.replace(/_/g,'_<wbr>')}}
+    $('#pr').disabled=false;$('#pr').onclick=()=>window.print();
     const im=new Image();im.onload=im.onerror=()=>setTimeout(()=>window.print(),300);im.src='batch-record-'+n+'.svg';
   }catch(e){$('#msg').textContent=e.message||String(e);}
 })();
