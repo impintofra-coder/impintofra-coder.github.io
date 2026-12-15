@@ -4,58 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Foglio batch</title>
+<title>Batch Record</title>
 <style>
-@page{size:A4 landscape;margin:9mm}
+@page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
-body{margin:0;background:#eef0ed;color:#1d1410;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:#eef0ed;color:#000;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#2e1c14;color:#f1e9e2}
 header b{font-size:17px;margin-right:auto}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#f1e9e2;color:#2e1c14}
-main{background:#fff;max-width:1400px;margin:16px auto;padding:22px 26px}
 #msg{padding:24px 16px}
-.top{display:flex;gap:18px;align-items:flex-start;border-bottom:2px solid #1d1410;padding-bottom:10px}
-.top img{height:46px}
-.top h1{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0;color:#555}
-.top .code{font-size:30px;font-weight:800;line-height:1.1}
-.top .d{color:#444}
-.top .meta{margin-left:auto;text-align:right;font-size:13px}
-.top .meta b{font-size:20px;display:block}
-.st{display:inline-block;margin-top:6px;padding:2px 8px;border:1.5px solid;border-radius:4px;font-weight:700;font-size:12px}
-.st.no{color:#8a5a00}.st.ok{color:#1f6b33}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
-th,td{border:1px solid #bdb3ac;padding:5px 6px;text-align:left;vertical-align:middle}
-th{background:#f1ece8;font-weight:600;font-size:12px}
-td.r,th.r{text-align:right;white-space:nowrap}
-td.q{font-weight:800;font-size:15px}
-td.w{min-width:90px}
-tr{break-inside:avoid}
-.desc{color:#555;font-size:11.5px}
-.res{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:12px;border:1px solid #bdb3ac}
-.res>div{padding:7px 10px;border-right:1px solid #bdb3ac}.res>div:last-child{border-right:0}
-.res span{display:block;font-size:11.5px;color:#555}.res .line{display:inline-block;min-width:80px}.res b{font-size:17px}
-.line{border-bottom:1px solid #1d1410;display:inline-block;min-width:110px;height:18px}
-.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:22px;font-size:12.5px}
-.sig div{border-top:1px solid #1d1410;padding-top:4px}
-.n{margin-top:10px;font-size:12.5px}
-@media print{body{background:#fff}header{display:none}main{margin:0;padding:0;max-width:none}}
+.wrap{overflow-x:auto;padding:16px}
+.pg{position:relative;width:297mm;height:210mm;margin:0 auto;background:#fff center/100% 100% no-repeat;box-shadow:0 2px 12px #0003}
+.pg i{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-style:normal;font-family:Calibri,Carlito,Arial,sans-serif;font-size:2.15mm;line-height:1.15;color:#000;padding:0 .6mm}
+.pg i.l{justify-content:flex-start;text-align:left}
+.pg i.big{font-size:3.6mm;font-weight:700}
+.pg i.sm{font-size:1.85mm}
+@media print{body{background:#fff}header,#msg{display:none}.wrap{padding:0;overflow:visible}.pg{margin:0;box-shadow:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<header><b id="tt">Foglio batch</b><button type="button" id="pr" disabled>Stampa</button></header>
-<p id="msg">Preparo il foglio…</p>
-<main id="out" hidden></main>
+<header><b id="tt">Batch Record</b><button type="button" id="pr" disabled>Stampa</button></header>
+<p id="msg">Preparo il Batch Record…</p>
+<div class="wrap" id="out" hidden><div class="pg" id="pg"></div></div>
 <script>
 {
-/* Foglio batch del ricettario. I dati arrivano dopo il # dell'indirizzo, che il browser non invia al sito.
+/* Batch Record del ricettario: lo stesso modello del file Excel, con i valori nelle stesse caselle dell'export.
+   I dati arrivano dopo il # dell'indirizzo, che il browser non invia al sito.
    #z=<base64url di JSON compresso deflate-raw> oppure #j=<base64url di JSON>
-   JSON: {v:1, code, d, hl, tot, dt, a, r, ra, rr, free, s:0|1 (salvato), op, n,
-          L:[[fase, codice, descrizione, ruolo, acidità, densità, lotto, quantità, UM, kg]]} */
+   JSON: {v:1, code, hl, dt, L:[[fase, codice, descrizione, ruolo, acidità, densità, lotto, quantità, UM, kg]], ...} */
+const BOX={"10":{"F1":[35.214,9.19,59.402,11.245],"E3":[29.487,13.18,35.128,16.082],"B4":[5.043,16.203,15.897,19.226],"I4":[50.684,16.203,55.128,19.226],"A6":[2.735,23.216,4.872,27.811],"C6":[9.145,23.216,15.897,27.811],"D6":[15.983,23.216,29.402,27.811],"E6":[29.487,23.216,35.214,27.811],"H6":[47.692,23.216,50.598,27.811],"A7":[2.735,27.932,4.872,32.527],"C7":[9.145,27.932,15.897,32.527],"D7":[15.983,27.932,29.402,32.527],"E7":[29.487,27.932,35.214,32.527],"H7":[47.692,27.932,50.598,32.527],"A8":[2.735,32.648,4.872,37.243],"C8":[9.145,32.648,15.897,37.243],"D8":[15.983,32.648,29.402,37.243],"E8":[29.487,32.648,35.214,37.243],"H8":[47.692,32.648,50.598,37.243],"A9":[2.735,37.364,4.872,41.838],"C9":[9.145,37.364,15.897,41.838],"D9":[15.983,37.364,29.402,41.838],"E9":[29.487,37.364,35.214,41.838],"H9":[47.692,37.364,50.598,41.838],"A10":[2.735,41.959,4.872,46.554],"C10":[9.145,41.959,15.897,46.554],"D10":[15.983,41.959,29.402,46.554],"E10":[29.487,41.959,35.214,46.554],"H10":[47.692,41.959,50.598,46.554],"A11":[2.735,46.675,4.872,51.27],"C11":[9.145,46.675,15.897,51.27],"D11":[15.983,46.675,29.402,51.27],"E11":[29.487,46.675,35.214,51.27],"H11":[47.692,46.675,50.598,51.27],"A12":[2.735,51.391,4.872,55.985],"C12":[9.145,51.391,15.897,55.985],"D12":[15.983,51.391,29.402,55.985],"E12":[29.487,51.391,35.214,55.985],"H12":[47.692,51.391,50.598,55.985],"A13":[2.735,56.106,4.872,60.58],"C13":[9.145,56.106,15.897,60.58],"D13":[15.983,56.106,29.402,60.58],"E13":[29.487,56.106,35.214,60.58],"H13":[47.692,56.106,50.598,60.58],"A14":[2.735,60.701,4.872,65.296],"C14":[9.145,60.701,15.897,65.296],"D14":[15.983,60.701,29.402,65.296],"E14":[29.487,60.701,35.214,65.296],"H14":[47.692,60.701,50.598,65.296],"A15":[2.735,65.417,4.872,70.012],"C15":[9.145,65.417,15.897,70.012],"D15":[15.983,65.417,29.402,70.012],"E15":[29.487,65.417,35.214,70.012],"H15":[47.692,65.417,50.598,70.012]},"12":{"F1":[31.538,9.19,52.991,11.004],"E3":[26.41,12.696,31.453,15.236],"B4":[4.786,15.478,14.444,18.017],"I4":[45.299,15.478,49.231,18.017],"A6":[2.735,21.644,4.701,25.756],"C6":[8.462,21.644,14.359,25.756],"D6":[14.444,21.644,26.325,25.756],"E6":[26.41,21.644,31.538,25.756],"H6":[42.564,21.644,45.214,25.756],"A7":[2.735,25.877,4.701,29.867],"C7":[8.462,25.877,14.359,29.867],"D7":[14.444,25.877,26.325,29.867],"E7":[26.41,25.877,31.538,29.867],"H7":[42.564,25.877,45.214,29.867],"A8":[2.735,29.988,4.701,33.978],"C8":[8.462,29.988,14.359,33.978],"D8":[14.444,29.988,26.325,33.978],"E8":[26.41,29.988,31.538,33.978],"H8":[42.564,29.988,45.214,33.978],"A9":[2.735,34.099,4.701,38.21],"C9":[8.462,34.099,14.359,38.21],"D9":[14.444,34.099,26.325,38.21],"E9":[26.41,34.099,31.538,38.21],"H9":[42.564,34.099,45.214,38.21],"A10":[2.735,38.331,4.701,42.322],"C10":[8.462,38.331,14.359,42.322],"D10":[14.444,38.331,26.325,42.322],"E10":[26.41,38.331,31.538,42.322],"H10":[42.564,38.331,45.214,42.322],"A11":[2.735,42.443,4.701,46.433],"C11":[8.462,42.443,14.359,46.433],"D11":[14.444,42.443,26.325,46.433],"E11":[26.41,42.443,31.538,46.433],"H11":[42.564,42.443,45.214,46.433],"A12":[2.735,46.554,4.701,50.665],"C12":[8.462,46.554,14.359,50.665],"D12":[14.444,46.554,26.325,50.665],"E12":[26.41,46.554,31.538,50.665],"H12":[42.564,46.554,45.214,50.665],"A13":[2.735,50.786,4.701,54.776],"C13":[8.462,50.786,14.359,54.776],"D13":[14.444,50.786,26.325,54.776],"E13":[26.41,50.786,31.538,54.776],"H13":[42.564,50.786,45.214,54.776],"A14":[2.735,54.897,4.701,59.008],"C14":[8.462,54.897,14.359,59.008],"D14":[14.444,54.897,26.325,59.008],"E14":[26.41,54.897,31.538,59.008],"H14":[42.564,54.897,45.214,59.008],"A15":[2.735,59.129,4.701,63.12],"C15":[8.462,59.129,14.359,63.12],"D15":[14.444,59.129,26.325,63.12],"E15":[26.41,59.129,31.538,63.12],"H15":[42.564,59.129,45.214,63.12],"A16":[2.735,63.241,4.701,67.231],"C16":[8.462,63.241,14.359,67.231],"D16":[14.444,63.241,26.325,67.231],"E16":[26.41,63.241,31.538,67.231],"H16":[42.564,63.241,45.214,67.231],"A17":[2.735,67.352,4.701,71.463],"C17":[8.462,67.352,14.359,71.463],"D17":[14.444,67.352,26.325,71.463],"E17":[26.41,67.352,31.538,71.463],"H17":[42.564,67.352,45.214,71.463]}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fin=v=>v!=null&&isFinite(v);
-const nf=(v,d)=>fin(v)?(+v).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
-const qf=v=>fin(v)?(+v).toLocaleString('it-IT',{maximumFractionDigits:Math.abs(v)>=100?0:Math.abs(v)>=1?2:3}):'–';
+const fin=v=>v!=null&&v!==''&&isFinite(v);
+const qf=v=>fin(v)?(+v).toLocaleString('it-IT',{maximumFractionDigits:Math.abs(v)>=100?0:Math.abs(v)>=1?2:3}):(v??'');
 const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 async function readData(){
   let h=location.hash.slice(1);
@@ -66,24 +48,22 @@ async function readData(){
   if(h[0]==='z'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-const rg=(R,d)=>R?nf(R[0],d)+' – '+nf(R[1],d):'non definito';
+const p2=n=>String(n).padStart(2,'0');
 (async()=>{
   try{
     const P=await readData();if(P.v!==1)throw Error('Versione del foglio non riconosciuta: aggiorna il ricettario.');
-    const t='Batch '+P.code+' · '+nf(P.hl,P.hl%1?1:0)+' hL';$('#tt').textContent=t;document.title=t;
-    const dt=new Date(P.dt||Date.now()).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
-    $('#out').innerHTML=`<div class="top"><img src="../silos/img/logo.png" alt="" onerror="this.remove()"><div><h1>Foglio batch di produzione</h1><div class="code">${esc(P.code)}</div>${P.d?`<div class="d">${esc(P.d)}</div>`:''}
-      <span class="st ${P.s?'ok':'no'}">${P.s?'Registrato nello storico produzioni':'Solo stampa: batch non registrato'}</span>${P.free?' <span class="st no">Senza ricetta</span>':''}</div>
-      <div class="meta"><b>${nf(P.hl,P.hl%1?1:0)} hL</b>da realizzare<br>Stampato il ${esc(dt)}<br>Operatore: ${P.op?esc(P.op):'<span class="line"></span>'}</div></div>
-    <table><thead><tr><th>Fase</th><th>Materia prima</th><th>Ruolo</th><th class="r">Acidità %</th><th class="r">Densità</th><th>Lotto</th><th class="r">Quantità</th><th>UM</th><th class="r">kg</th><th>Silo / Tank</th><th>Quantità reale</th><th>Firma</th></tr></thead><tbody>
-    ${(P.L||[]).map(l=>`<tr><td>${esc(l[0])}</td><td><b>${esc(l[1])}</b><div class="desc">${esc(l[2])}</div></td><td>${esc(l[3])}</td><td class="r">${nf(l[4],2)}</td><td class="r">${nf(l[5],4)}</td><td>${esc(l[6])}</td><td class="r q">${qf(l[7])}</td><td>${esc(l[8])}</td><td class="r">${qf(l[9])}</td><td class="w"></td><td class="w"></td><td class="w"></td></tr>`).join('')}
-    </tbody></table>
-    <div class="res"><div><span>Totale liquidi</span><b>${nf(P.tot,P.tot%1?2:0)} hL</b></div><div><span>Acidità calcolata · range</span><b>${nf(P.a,2)} %</b> · ${rg(P.ra,2)}</div><div><span>Densità calcolata · range</span><b>${nf(P.r,3)}</b> · ${rg(P.rr,4)}</div><div><span>Acidità / densità misurate</span><span class="line"></span> / <span class="line"></span></div></div>
-    ${P.n?`<p class="n"><b>Note:</b> ${esc(P.n)}</p>`:''}
-    <div class="sig"><div>Preparato da</div><div>Controllato da</div><div>Data e ora fine</div></div>`;
+    const L=P.L||[];if(L.length>12)throw Error('Il Batch Record ha al massimo 12 fasi: questo batch ne ha '+L.length+'.');
+    const n=L.length>10?12:10,B=BOX[n],d=new Date(P.dt||Date.now());
+    const day=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);
+    const cell=(ref,txt,cls)=>{const b=B[ref];return b?`<i class="${cls||''}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]-b[0]}%;height:${b[3]-b[1]}%">${esc(txt)}</i>`:''};
+    let h=cell('F1',day+' '+d.getHours()+':'+p2(d.getMinutes()),'big')+cell('E3',qf(P.hl))+cell('B4',P.code)+cell('I4',day);
+    for(let i=0;i<n;i++){const r=6+i,l=L[i];
+      h+=cell('A'+r,l&&fin(l[0])?l[0]:(i+1)*10);
+      if(l){h+=cell('C'+r,l[1])+cell('D'+r,l[2],String(l[2]||'').length>38?'sm':'')+cell('E'+r,qf(l[7]))+cell('H'+r,l[8])}}
+    const pg=$('#pg');pg.style.backgroundImage='url(batch-record-'+n+'.svg)';pg.innerHTML=h;
+    const t='Batch Record '+P.code+' · '+qf(P.hl)+' hL';$('#tt').textContent=t;document.title=t;
     $('#out').hidden=false;$('#msg').hidden=true;$('#pr').disabled=false;$('#pr').onclick=()=>window.print();
-    const go=()=>setTimeout(()=>window.print(),300),im=$('#out img');
-    if(im&&!im.complete){im.onload=im.onerror=go}else go();
+    const im=new Image();im.onload=im.onerror=()=>setTimeout(()=>window.print(),300);im.src='batch-record-'+n+'.svg';
   }catch(e){$('#msg').textContent=e.message||String(e);}
 })();
 }
