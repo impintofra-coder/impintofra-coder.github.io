@@ -52,7 +52,7 @@ def pose(f):
         if V: shoot((lerp(1.6,2.5,m),lerp(-7.8,-4.9,m),lerp(5.2,2.7,m)),(lerp(-.1,.15,m),0,lerp(.35,.28,m)),50,(.3,-.8,.2),1.8)
         else: shoot((lerp(.4,1.9,m),lerp(-7.6,-4.5,m),lerp(3.9,1.75,m)),(lerp(-.55,-.35,m),0,lerp(.35,.32,m)),46,(.3,-.8,.2),1.8)
     elif s==2:
-        t=u; j=min(1,t/.80); z=(2.05 if V else 1.55)*4*j*(1-j); rot=math.pi*ss(0,1,j)*1.0; cook(lerp(.42,.55,u),1); P.matrix_world=TR(0,0,z)@RZ(1.08 if V else .25)@RY(.16*math.sin(math.pi*j))@RX(rot)
+        t=u; j=min(1,t/.80); z=(2.05 if V else 1.55)*4*j*(1-j); rot=math.pi*ss(0,1,j)*1.0; cook(lerp(.42,.55,u),1); P.matrix_world=TR(0,0,z)@RZ(1.08 if V else .25)@RY(.16*math.sin(math.pi*j))@RX(-rot)
         if V: shoot((2.3,-7.9,lerp(2.1,3.5,u)),(0,0,lerp(.75,.55,u)+.55*math.sin(math.pi*j)),44,(.2,-.5,z*.8),2.)
         else: shoot((1.5,-8.6,lerp(1.6,3.0,u)),(-.75,0,lerp(.62,.40,u)+.62*math.sin(math.pi*j)),40,(.2,-.5,z*.8),2.)
     elif s==3:
