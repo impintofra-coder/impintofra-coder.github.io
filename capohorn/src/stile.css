@@ -35,9 +35,9 @@ h1{font:400 clamp(30px,3.6vw,54px)/1.04 var(--tit)}.apertura h1{font-size:0}.ape
 .didascalia{top:clamp(84px,13svh,140px);max-width:680px}.didascalia.basso{top:auto;bottom:max(92px,12svh)}
 .didascalia h2{font-size:clamp(54px,8.4vw,124px);line-height:.92;overflow:hidden;padding-bottom:.14em;margin-bottom:-.02em}.didascalia h2 span{display:block;transform:translateY(112%);transition:transform .5s cubic-bezier(.5,0,.8,.3)}.didascalia.on h2 span{transform:none;transition:transform .95s cubic-bezier(.16,1,.3,1)}
 .didascalia p,.didascalia .btn{transform:translateY(22px);opacity:0;transition:transform .4s,opacity .3s}.didascalia.on p,.didascalia.on .btn{transform:none;opacity:1;transition:transform .9s cubic-bezier(.16,1,.3,1) .16s,opacity .6s .16s,background .2s}
-.didascalia p{font-size:clamp(20px,1.7vw,25px);line-height:1.38;margin-top:8px;max-width:22em}.didascalia .btn{margin-top:18px}
+.didascalia p,.didascalia h2{text-shadow:0 1px 14px #0c0304cc}.didascalia p{font-size:clamp(20px,1.7vw,25px);line-height:1.38;margin-top:8px;max-width:22em}.didascalia .btn{margin-top:18px}
 .filo{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff1f}.filo b{display:block;height:100%;background:var(--vivo);transform:scaleX(0);transform-origin:0 50%}
-@media(max-width:720px){.film{height:600vh}.apertura{bottom:92px}.apertura .azioni{width:100%;flex-wrap:nowrap;gap:10px}.apertura .btn{flex:1;padding-inline:8px;font-size:16px}.didascalia h2{font-size:clamp(50px,15vw,80px)}}
+@media(max-width:720px){.film{height:600vh}.apertura{bottom:92px}.apertura .azioni{width:100%;flex-wrap:nowrap;gap:10px}.apertura .btn{flex:1;padding-inline:8px;font-size:16px}.didascalia{top:70px}.didascalia h2{font-size:clamp(48px,14.4vw,80px)}.didascalia p{font-size:18.5px;line-height:1.3;margin-top:2px}}
 
 .bovino{background:var(--carta);color:var(--ink);height:230vh}
 .fermo{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(270px,370px) minmax(0,1fr);gap:3vw;align-items:center;padding:74px var(--lat) 40px;max-width:1500px;margin:auto;overflow:hidden}
