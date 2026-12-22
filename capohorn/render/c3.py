@@ -9,7 +9,7 @@ def comp(p,f,fmt,out,NV=60):
         bg=bg*(1-m[...,None])+m[...,None]*np.array([.86,.73,.58])*.92
     if 18<=f<72:
         t=f-18; g=.55+.45*min(1,max(0,(t-5)/3)) if t<30 else 1.+.55*np.sin(np.pi*min(1,(t-30)/20)); sc=1. if t<30 else 1.12
-        E,A=flames(p,np.where(al[...,0]>.5,z,1e6),np.load(f'vdb/f{int(t*1.0)%NV:03d}.npy').astype('f4'),gain=g*.85,scale=sc,org=(0,.3,-1.8)); zz=np.where(al[...,0]>.5,z,1e6); c=(c+bg*(1-al))*A[...,None]+E+sparks(p,zz,t,gain=1. if t<30 else 1.5,burst=(5 if t<30 else 49 if t>=49 else 31))
+        E,A=flames(p,np.where(al[...,0]>.5,z,1e6),np.load(f'vdb/f{int(t*1.0)%NV:03d}.npy').astype('f4'),gain=g*.85,scale=sc,org=(0,.3,-1.8),ostacolo=24<=f<48); zz=np.where(al[...,0]>.5,z,1e6); c=(c+bg*(1-al))*A[...,None]+E+sparks(p,zz,t,gain=1. if t<30 else 1.5,burst=(5 if t<30 else 49 if t>=49 else 31))
     else: c=c+bg*(1-al)
     grade(c,seed=f,exp=1.15,bg=0,out=out,vig=.30)
 if __name__=='__main__':

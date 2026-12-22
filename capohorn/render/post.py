@@ -8,7 +8,7 @@ def read(p):
     a=next(v for k,v in c.items() if 'Combined' in k and v.ndim==3); z=next(v for k,v in c.items() if ('Depth' in k or k.endswith('Z')) ); z=z[...,0] if z.ndim==3 else z
     return np.nan_to_num(a.astype('f4')),z.astype('f4')
 RES=(112,84,112);H=5.6/112
-def flames(p,z,vol,org=(0,.3,-1.75),scale=1.,gain=1.,ds=2,rot=0):
+def flames(p,z,vol,org=(0,.3,-1.75),scale=1.,gain=1.,ds=2,rot=0,ostacolo=False):
     J=json.load(open(p+'.json'));V=np.array(J['V']);P=np.array(J['P']); h,w=z.shape; hh,ww=h//ds,w//ds
     y,x=np.mgrid[0:hh,0:ww]; nx=(x+.5)/ww*2-1; ny=1-(y+.5)/hh*2; d=np.stack([(nx+P[0,2])/P[0,0],(ny+P[1,2])/P[1,1],-np.ones_like(nx)],-1); L=np.linalg.norm(d,axis=-1,keepdims=True); d=(d/L)@V[:3,:3].T; o=V[:3,3]
     zz=z[ds//2::ds,ds//2::ds][:hh,:ww]*1.0
@@ -17,6 +17,7 @@ def flames(p,z,vol,org=(0,.3,-1.75),scale=1.,gain=1.,ds=2,rot=0):
     for i in range(n):
         t=near+(i+j)*dt; q=o+d*t[...,None]-np.array(org); qx=cs*q[...,0]+sn*q[...,1]; qy=-sn*q[...,0]+cs*q[...,1]
         T=map_coordinates(vol,[qx/(H*scale)+RES[0]/2,qy/(H*scale)+RES[1]/2,q[...,2]/(H*scale)],order=1,cval=0.); m=T*(t<zz)
+        if ostacolo: wx=q[...,0]+org[0]; wy=q[...,1]+org[1]; m=m*np.where(q[...,2]+org[2]>-.42,np.clip((np.hypot(wx/1.9,wy/1.6)-.95)*5,0,1),1)  # la carne ferma le fiamme
         s=np.clip((m-.10)/.8,0,1.3); e=np.stack([s**1.1*1.0,s**2.1*.42,s**3.6*.13],-1)*dt; E+=A[...,None]*e*gain*9; A*=np.exp(-s*dt*.55)
     E=gaussian_filter(E,(.7,.7,0)); return zoom(E,(h/hh,w/ww,1),order=1),zoom(A,(h/hh,w/ww),order=1)
 def grade(c,seed=0,exp=1.,bg=np.array([.0125,.0028,.0034]),out=None,vig=.35,bloom=.10):
