@@ -21,17 +21,18 @@
 <main>
 <section id="inizio" class="film" aria-label="Dalla brace al piatto">
   <div class="palco">
-    <canvas id="scena" aria-hidden="true"></canvas>
-    <div class="riserva" aria-hidden="true"><svg viewBox="107 28 381 143"><use href="#logo"/></svg></div>
-    <div class="apertura" data-da="-1" data-a=".07">
-      <h1>Capohorn. <span>Beef &amp; burger a Pozzuoli, dal 2000.</span></h1>
-      <div class="azioni"><a class="btn grande" href="#prenota">Prenota un tavolo</a><a class="btn vuoto" href="#carta">Guarda la carta</a></div>
-      <p class="scorri">Scorri per accendere la brace</p>
+    <canvas id="scena" role="img" aria-label="Una costata viene cotta sulla brace, girata e tagliata a fette"></canvas>
+    <div class="riserva" aria-hidden="true"><svg viewBox="107 28 381 143"><use href="#logo"/></svg><i><b id="carico"></b></i></div>
+    <div class="velo" aria-hidden="true"></div>
+    <div class="apertura" data-da="-1" data-a=".075">
+      <h1>Capohorn. <span>Beef &amp; burger a&nbsp;Pozzuoli, dal 2000.</span></h1>
+      <div class="azioni"><a class="btn grande" href="#prenota">Prenota un tavolo</a><a class="btn vuoto grande" href="#carta">Guarda la carta</a></div>
     </div>
-    <div class="didascalia" data-da=".20" data-a=".36"><h2>Prima il fuoco</h2><p>La costata va sulla brace viva. Il lato sotto prende colore, il grasso comincia a sciogliersi.</p></div>
-    <div class="didascalia" data-da=".40" data-a=".555"><h2>Poi si gira</h2><p>Un salto, e la crosta è fatta.</p></div>
-    <div class="didascalia" data-da=".66" data-a=".88"><h2>Arriva la mannaia</h2><p>Un colpo per fetta, fino all’osso.</p></div>
-    <div class="didascalia fine" data-da=".93" data-a="2"><h2>A tavola</h2><p>Manca solo il tuo posto.</p><a class="btn grande" href="#prenota">Prenota un tavolo</a></div>
+    <div class="didascalia" data-da=".145" data-a=".375"><h2><span>Prima il fuoco</span></h2><p>La costata scende sulla brace viva e non si tocca finché la crosta non è fatta.</p></div>
+    <div class="didascalia" data-da=".42" data-a=".55"><h2><span>Poi si gira</span></h2></div>
+    <div class="didascalia basso" data-da=".59" data-a=".84"><h2><span>Arriva la mannaia</span></h2><p>Un colpo per fetta, fino all’osso.</p></div>
+    <div class="didascalia basso" data-da=".885" data-a="2"><h2><span>Manca solo il tuo posto</span></h2><a class="btn grande" href="#prenota">Prenota un tavolo</a></div>
+    <i class="filo"><b id="filo"></b></i>
   </div>
 </section>
 

@@ -3,6 +3,8 @@ import { TAGLI, CARTA, ALLERGENI, PERCORSI, LOCALE } from './dati.js';
 import { db } from './store.js';
 import * as R from './regole.js';
 import { gestionale } from './gestionale.js';
+import { creaFilm } from './film.js';
+import carne from './foto/carne.webp';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -14,28 +16,24 @@ const esteso = d => R.giorno(d).toLocaleDateString('it-IT', { weekday: 'long', d
 
 /* ---------- film della bistecca ---------- */
 {
-  const film = $('#inizio'), cv = $('#scena'), did = $$('[data-da]');
-  let S = null, visto = true, p = 0, liscio = 0;
-  const misura = () => { const r = film.getBoundingClientRect(); p = clamp(-r.top / (r.height - innerHeight)); };
-  const testi = () => did.forEach(d => { const on = p >= +d.dataset.da && p <= +d.dataset.a; d.classList.toggle('on', on); d.inert = !on; });
-  const agg = () => { misura(); testi(); document.body.classList.toggle('oltre', film.getBoundingClientRect().bottom < 70); };
-  addEventListener('scroll', agg, { passive: true }); addEventListener('resize', () => { S?.resize(); agg(); }); agg();
-  new IntersectionObserver(e => { visto = e[0].isIntersecting; if (visto) avvia(); }).observe(film);
-  let gira = false;
-  const avvia = () => { if (S && !gira) { gira = true; requestAnimationFrame(ciclo); } };
-  const ciclo = ms => {
-    if (!visto || document.hidden || $('#sito').hidden) { gira = false; return; }
-    liscio += (p - liscio) * (quieto ? 1 : 0.14); if (Math.abs(p - liscio) < 1e-4) liscio = p;
-    S.render(liscio, quieto ? 2 : ms / 1000); requestAnimationFrame(ciclo);
+  const film = $('#inizio'), cv = $('#scena'), did = $$('[data-da]'), filo = $('#filo');
+  let F = null, visto = true, p = 0, gira = false;
+  const agg = () => {
+    const r = film.getBoundingClientRect(); p = clamp(-r.top / (r.height - innerHeight));
+    did.forEach(d => { const on = p >= +d.dataset.da && p <= +d.dataset.a; d.classList.toggle('on', on); d.inert = !on; });
+    filo.style.transform = `scaleX(${p})`; document.body.classList.toggle('oltre', r.bottom < 70);
   };
-  document.addEventListener('visibilitychange', avvia); addEventListener('mostrasito', () => { S?.resize(); agg(); avvia(); });
-  setTimeout(() => import('./scene.js').then(m => m.createScene(cv, art.logo)).then(s => { S = s; s.resize(); s.render(liscio = p, 1); document.body.classList.add('scena-ok'); avvia(); })
-    .catch(e => { console.warn('Scena 3D non disponibile', e); film.classList.add('senza3d'); agg(); }), 30);
+  const ciclo = ms => { if (!visto || document.hidden || $('#sito').hidden) { gira = false; return; } F.render(p, ms); requestAnimationFrame(ciclo); };
+  const avvia = () => { if (F && !gira) { gira = true; requestAnimationFrame(ciclo); } };
+  F = creaFilm(cv, { quieto, pronto: () => document.body.classList.add('scena-ok'), avanzamento: x => { $('#carico').style.transform = `scaleX(${x})`; if (x >= 1) document.body.classList.add('scena-tutta'); } });
+  new IntersectionObserver(e => { visto = e[0].isIntersecting; avvia(); }).observe(film);
+  addEventListener('scroll', agg, { passive: true }); addEventListener('resize', () => { F.resize(); agg(); }); document.addEventListener('visibilitychange', avvia); addEventListener('mostrasito', () => { F.resize(); agg(); avvia(); }); agg(); avvia();
 }
 
 /* ---------- bovino ---------- */
 {
   const m = $('#mucca'), NS = 'http://www.w3.org/2000/svg', C = [278, 410];
+  m.innerHTML = `<defs><pattern id="carne" patternUnits="userSpaceOnUse" x="60" y="300" width="150" height="94"><image href="${carne}" width="150" height="94" preserveAspectRatio="none"/></pattern></defs>`;
   const pezzi = TAGLI.map((t, i) => {
     const pts = t.p.split(' ').map(a => a.split(',').map(Number)), g = document.createElementNS(NS, 'g');
     const l = LAB[i];
@@ -44,18 +42,29 @@ const esteso = d => R.giorno(d).toLocaleDateString('it-IT', { weekday: 'long', d
     m.append(g); return g;
   });
   let sel = 3;
-  const posa = k => pezzi.forEach((g, i) => { const d = TAGLI[i].d, s = i === sel ? 1.06 : 1, [x, y] = LAB[i] || C; g.setAttribute('transform', `translate(${d[0] * k} ${d[1] * k}) translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`); });
+  // ogni pezzo segue la sua posizione con una molla: si separano come sotto il coltello
+  const M = pezzi.map(() => ({ x: 0, y: 0, s: 1, vx: 0, vy: 0, vs: 0 })); let viva = false, ultimo = 0;
+  const passo = ms => {
+    const dt = Math.min(0.032, (ms - ultimo) / 1000 || 0.016); ultimo = ms; let moto = 0;
+    pezzi.forEach((g, i) => {
+      const d = TAGLI[i].d, o = M[i], su = i === sel ? 1.14 : 1, rit = clamp(k * 1.5 - i * 0.03), X = d[0] * rit * 1.05, Y = d[1] * rit * 1.05, R = quieto ? 1e9 : 0;
+      if (R) { o.x = X; o.y = Y; o.s = su; } else { for (const [a, v, z] of [['x', 'vx', X], ['y', 'vy', Y], ['s', 'vs', su]]) { o[v] += ((z - o[a]) * 150 - o[v] * 17) * dt; o[a] += o[v] * dt; moto += Math.abs(o[v]) + Math.abs(z - o[a]); } }
+      const [x, y] = LAB[i]; g.setAttribute('transform', `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) translate(${x} ${y}) scale(${o.s.toFixed(4)}) translate(${-x} ${-y})`);
+    });
+    if (moto > 0.02) requestAnimationFrame(passo); else viva = false;
+  };
+  const posa = () => { if (!viva) { viva = true; requestAnimationFrame(passo); } };
   let k = 0;
   function scegli(i) {
-    sel = i; const t = TAGLI[i]; pezzi.forEach((g, j) => { g.classList.toggle('sel', j === i); if (TAGLI[j].n) g.setAttribute('aria-pressed', j === i); });
+    sel = i; const t = TAGLI[i]; m.append(pezzi[i]); const sc = $('.scheda'); sc.classList.remove('nuova'); void sc.offsetWidth; sc.classList.add('nuova'); pezzi.forEach((g, j) => { g.classList.toggle('sel', j === i); if (TAGLI[j].n) g.setAttribute('aria-pressed', j === i); });
     $('#tnome').textContent = t.nome; $('#ten').textContent = t.en; $('#tt').textContent = t.t;
-    const a = $('#tcta'); a.hidden = !t.vai; a.textContent = t.cta || ''; a.dataset.vai = t.vai || ''; posa(k);
+    const a = $('#tcta'); a.hidden = !t.vai; a.textContent = t.cta || ''; a.dataset.vai = t.vai || ''; posa();
   }
   $('#tprec').onclick = () => scegli(sel <= 1 ? 15 : sel - 1); $('#tsucc').onclick = () => scegli(sel >= 15 ? 1 : sel + 1);
   $('#tcta').addEventListener('click', e => mostraCarta(e.currentTarget.dataset.vai));
   scegli(3);
   const sez = $('#tagli');
-  const agg = () => { const r = sez.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const corsa = r.height - innerHeight; k = quieto || corsa < 80 ? 1 : (x => x * x * (3 - 2 * x))(clamp((innerHeight * 0.25 - r.top) / (corsa * 0.75))); posa(k); };
+  const agg = () => { const r = sez.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const corsa = r.height - innerHeight; k = quieto || corsa < 80 ? 1 : (x => x * x * (3 - 2 * x))(clamp((innerHeight * 0.25 - r.top) / (corsa * 0.75))); posa(); };
   addEventListener('scroll', agg, { passive: true }); addEventListener('resize', agg); agg();
 }
 

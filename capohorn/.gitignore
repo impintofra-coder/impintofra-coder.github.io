@@ -1,1 +1,8 @@
 node_modules
+demo.html
+render/tex
+render/mesh
+render/vdb
+render/fin
+render/v
+__pycache__
