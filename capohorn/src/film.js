@@ -25,7 +25,7 @@ export function creaFilm(canvas, { quieto, pronto, avanzamento }) {
   const luce = document.createElement('canvas'); luce.width = luce.height = 64; { const g = luce.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,238,190,1)'); r.addColorStop(0.12, 'rgba(255,170,60,.95)'); r.addColorStop(0.35, 'rgba(255,80,10,.28)'); r.addColorStop(1, 'rgba(255,40,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
   const T = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), v: 0.05 + Math.random() * 0.12, s: 0.25 + Math.random() ** 3 * 1.3, f: Math.random() * 6.28, d: Math.random() * 0.06 - 0.03 }));
   let sporco = true, liscio = null, prima = 0, vel = 0;
-  function resize() { D = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth * D; H = canvas.clientHeight * D; canvas.width = W; canvas.height = H; set = W / H < 1 ? 'v' : 'o'; carica(set); sporco = true; }
+  function resize() { D = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth * D; H = canvas.clientHeight * D; canvas.width = W; canvas.height = H; set = W / H < 1 || (window.FOTOGRAMMI && !window.FOTOGRAMMI.o) ? 'v' : 'o'; carica(set); sporco = true; }
   function render(p, ms) {
     const dt = Math.min(0.05, (ms - prima) / 1000 || 0.016); prima = ms; let f = fotogramma(p);
     if (liscio === null || quieto) liscio = f; const a = liscio; liscio += (f - liscio) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - liscio) < 0.004) liscio = f; vel = Math.abs(liscio - a) / dt;
