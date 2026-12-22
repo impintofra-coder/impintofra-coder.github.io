@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Capohorn, steakhouse a Pozzuoli</title>
+<meta name="description" content="Capohorn, beef & burger dal 2000 a Pozzuoli. Guarda la carta delle carni e prenota il tuo tavolo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d0709">
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="salta" href="#prenota">Vai alla prenotazione</a>
+<div id="sito">
+<header class="nav">
+  <a href="#inizio" class="marchio" aria-label="Capohorn, torna all'inizio"><svg viewBox="107 28 381 143" aria-hidden="true"><use href="#logo"/></svg></a>
+  <nav aria-label="Principale"><a href="#tagli">I tagli</a><a href="#carta">La carta</a><a href="#dove">Orari e dove siamo</a></nav>
+  <a class="btn" href="#prenota">Prenota</a>
+</header>
+
+<main>
+<section id="inizio" class="film" aria-label="Dalla brace al piatto">
+  <div class="palco">
+    <canvas id="scena" aria-hidden="true"></canvas>
+    <div class="riserva" aria-hidden="true"><svg viewBox="107 28 381 143"><use href="#logo"/></svg></div>
+    <div class="apertura" data-da="-1" data-a=".07">
+      <h1>Capohorn. <span>Beef &amp; burger a Pozzuoli, dal 2000.</span></h1>
+      <div class="azioni"><a class="btn grande" href="#prenota">Prenota un tavolo</a><a class="btn vuoto" href="#carta">Guarda la carta</a></div>
+      <p class="scorri">Scorri per accendere la brace</p>
+    </div>
+    <div class="didascalia" data-da=".20" data-a=".36"><h2>Prima il fuoco</h2><p>La costata va sulla brace viva. Il lato sotto prende colore, il grasso comincia a sciogliersi.</p></div>
+    <div class="didascalia" data-da=".40" data-a=".555"><h2>Poi si gira</h2><p>Un salto, e la crosta è fatta.</p></div>
+    <div class="didascalia" data-da=".66" data-a=".88"><h2>Arriva la mannaia</h2><p>Un colpo per fetta, fino all’osso.</p></div>
+    <div class="didascalia fine" data-da=".93" data-a="2"><h2>A tavola</h2><p>Manca solo il tuo posto.</p><a class="btn grande" href="#prenota">Prenota un tavolo</a></div>
+  </div>
+</section>
+
+<section id="tagli" class="bovino">
+  <div class="fermo">
+    <div class="testo">
+      <h2>Quindici tagli, un solo bovino</h2>
+      <p class="intro">Tocca un pezzo per sapere cos’è e come si usa.</p>
+      <div class="scheda" aria-live="polite"><h3 id="tnome"></h3><p id="ten" lang="en"></p><p id="tt"></p><a id="tcta" class="link" href="#carta"></a></div>
+      <div class="passi"><button type="button" id="tprec" aria-label="Taglio precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="tsucc" aria-label="Taglio successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+    <svg id="mucca" viewBox="26 262 498 338" role="group" aria-label="Bovino diviso in quindici tagli"></svg>
+  </div>
+</section>
+
+<section id="carta" class="carta">
+  <div class="dentro">
+    <div class="titolo"><h2>La carta delle carni</h2><p id="cintro"></p></div>
+    <div class="schede" role="tablist" aria-label="Sezioni della carta" id="ctab"></div>
+    <div id="cvoci" role="tabpanel" tabindex="-1"></div>
+    <details><summary>Allergeni</summary><p>I numeri accanto ai piatti indicano gli allergeni presenti.</p><ol id="allerg"></ol></details>
+  </div>
+  <div class="dentro percorsi" id="percorsi"></div>
+</section>
+
+<section id="prenota" class="prenota">
+  <div class="dentro">
+    <div class="titolo"><h2>Prenota il tuo tavolo</h2><p>Conferma immediata, senza chat e senza attese.</p>
+      <dl class="orari-mini"><div><dt>Domenica – venerdì</dt><dd>19:30 – 24:00</dd></div><div><dt>Sabato</dt><dd>19:30 – 01:00</dd></div><div><dt>Domenica a pranzo</dt><dd>12:30 – 15:30</dd></div></dl>
+      <p class="nota">Il sabato si prenota il tavolo fino alle 22. Dopo si entra in lista d’attesa: chi si segna qui passa davanti a chi arriva senza avvisare.</p>
+      <button type="button" class="link" id="ritrova">Hai già prenotato? Ritrova o annulla</button>
+    </div>
+    <div class="foglio" id="foglio"></div>
+  </div>
+</section>
+
+<section id="dove" class="dove">
+  <div class="dentro">
+    <div><h2>Via Campi Flegrei 16</h2><p>80078 Pozzuoli (NA)</p><div class="azioni"><a class="btn grande" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Capohorn+Via+Campi+Flegrei+16+Pozzuoli">Apri le indicazioni</a><a class="btn vuoto" href="tel:+393270213199">Chiama 327 021 3199</a></div></div>
+    <table><caption>Orari</caption><tbody id="orari"></tbody></table>
+  </div>
+</section>
+</main>
+<footer><svg viewBox="107 28 381 143" role="img" aria-label="Capohorn"><use href="#logo"/></svg><p>Beef &amp; burger dal 2000 · <a href="https://www.instagram.com/capohornpozzuoli/" target="_blank" rel="noopener">Instagram</a></p></footer>
+</div>
+
+<div id="gestionale" hidden></div>
+<div class="demo"><span>Demo</span><button type="button" id="cambia">Vedi il lato del locale</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="logo" fill-rule="evenodd" d="/*LOGO*/"/></defs></svg>
+<script>/*JS*/</script>
+</body>
+</html>
